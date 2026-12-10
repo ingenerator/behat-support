@@ -8,9 +8,8 @@ use Behat\Behat\Context\Initializer\ContextInitializer;
 class ApiEmulatorAwareContextInitialiser implements ContextInitializer
 {
     public function __construct(
-        private readonly ApiEmulatorClient $emulator
+        private readonly ApiEmulatorClient $emulator,
     ) {
-
     }
 
     public function initializeContext(Context $context)
@@ -19,5 +18,4 @@ class ApiEmulatorAwareContextInitialiser implements ContextInitializer
             $context->setApiEmulator($this->emulator);
         }
     }
-
 }

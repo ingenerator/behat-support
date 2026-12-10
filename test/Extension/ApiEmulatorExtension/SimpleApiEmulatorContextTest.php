@@ -16,7 +16,7 @@ class SimpleApiEmulatorContextTest extends TestCase
 {
     private ApiEmulatorClient $client;
 
-    public function test_it_is_initialisable()
+    public function testItIsInitialisable()
     {
         $this->assertInstanceOf(SimpleApiEmulatorContext::class, $this->newSubject());
     }
@@ -35,16 +35,14 @@ class SimpleApiEmulatorContextTest extends TestCase
         ];
     }
 
-
     #[DataProvider('provider_no_requests')]
-    public function test_it_can_assert_no_requests(array $scenario_requests, false|string $expect_throws)
+    public function testItCanAssertNoRequests(array $scenario_requests, false|string $expect_throws)
     {
         $this->client = $this->stubClientWithScenarioRequests($scenario_requests);
         $subject = $this->newSubject();
 
         $this->testAssertionMethod(fn () => $subject->assertNoRequests(), $expect_throws);
     }
-
 
     public static function provider_request_with_body()
     {
@@ -85,7 +83,6 @@ class SimpleApiEmulatorContextTest extends TestCase
                         uri: 'http://emulator/something?f=b',
                         parsed_body: ['some' => ['nested' => 'data']]
                     ),
-
                 ],
                 "Expected exactly one request to POST http://emulator/something?f=b but got:\n - POST http://emulator/something?f=b\n - POST http://emulator/something?f=b",
             ],
@@ -144,9 +141,9 @@ class SimpleApiEmulatorContextTest extends TestCase
     }
 
     #[DataProvider('provider_request_with_body')]
-    public function test_it_can_assert_single_exact_request_with_body(
+    public function testItCanAssertSingleExactRequestWithBody(
         array $scenario_requests,
-        false|string $expect_throws
+        false|string $expect_throws,
     ) {
         $this->client = $this->stubClientWithScenarioRequests($scenario_requests);
         $subject = $this->newSubject();
@@ -169,7 +166,7 @@ class SimpleApiEmulatorContextTest extends TestCase
 
     private function newSubject(): SimpleApiEmulatorContext
     {
-        $subject = new SimpleApiEmulatorContext;
+        $subject = new SimpleApiEmulatorContext();
         $subject->setApiEmulator($this->client);
 
         return $subject;
@@ -198,5 +195,4 @@ class SimpleApiEmulatorContextTest extends TestCase
             $this->assertSame($expect_throws, $e->getMessage());
         }
     }
-
 }

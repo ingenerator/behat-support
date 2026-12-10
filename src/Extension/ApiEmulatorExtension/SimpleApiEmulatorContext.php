@@ -7,11 +7,13 @@ use Behat\Gherkin\Node\PyStringNode;
 use Ingenerator\PHPUtils\StringEncoding\JSON;
 use SebastianBergmann\Diff\Differ;
 use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;
+
 use function json_encode;
 use function sprintf;
+
+use const JSON_PRETTY_PRINT;
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
-use const JSON_PRETTY_PRINT;
 
 class SimpleApiEmulatorContext implements Context, ApiEmulatorAwareContext
 {
@@ -44,8 +46,8 @@ class SimpleApiEmulatorContext implements Context, ApiEmulatorAwareContext
         }
 
         $diff = (new Differ(new StrictUnifiedDiffOutputBuilder([
-            'header'                  => "--- Expected\n+++ Actual\n",
-            'addLineNumbers'          => false,
+            'header' => "--- Expected\n+++ Actual\n",
+            'addLineNumbers' => false,
             'emitNoLineEndEofWarning' => false,
         ])))
             ->diff(

@@ -1,10 +1,10 @@
 <?php
+
 /**
  * @author    Andrew Coulton <andrew@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Extension;
-
 
 use Behat\Behat\EventDispatcher\ServiceContainer\EventDispatcherExtension;
 use Behat\Testwork\ServiceContainer\Extension;
@@ -25,10 +25,10 @@ class PhantomJSControllerExtension implements Extension
             ->defaultValue(8643)
             ->end()
             ->booleanNode('ignore-ssl-errors')
-            ->defaultValue(TRUE)
+            ->defaultValue(true)
             ->end()
             ->booleanNode('load-images')
-            ->defaultValue(FALSE)
+            ->defaultValue(false)
             ->end()
             ->integerNode('window-width')
             ->defaultValue(1024)
@@ -71,6 +71,4 @@ class PhantomJSControllerExtension implements Extension
     {
         // no-op
     }
-
-
 }

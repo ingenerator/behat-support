@@ -12,12 +12,12 @@ class ApiEmulatorAwareContextInitialiserTest extends TestCase
 {
     private ApiEmulatorClient $emulator_client;
 
-    public function test_it_is_initialisable()
+    public function testItIsInitialisable()
     {
         $this->assertInstanceOf(ApiEmulatorAwareContextInitialiser::class, $this->newSubject());
     }
 
-    public function test_it_does_nothing_with_arbitrary_contexts()
+    public function testItDoesNothingWithArbitraryContexts()
     {
         $this->newSubject()->initializeContext(
             new class implements Context {
@@ -26,7 +26,7 @@ class ApiEmulatorAwareContextInitialiserTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function test_it_assigns_placeholder_manager_to_contexts_that_want_it()
+    public function testItAssignsPlaceholderManagerToContextsThatWantIt()
     {
         $context = new class implements Context, ApiEmulatorAwareContext {
             public readonly ApiEmulatorClient $client;
@@ -46,7 +46,9 @@ class ApiEmulatorAwareContextInitialiserTest extends TestCase
     {
         parent::setUp();
         $this->emulator_client = new class extends ApiEmulatorClient {
-            public function __construct() { }
+            public function __construct()
+            {
+            }
         };
     }
 
@@ -56,5 +58,4 @@ class ApiEmulatorAwareContextInitialiserTest extends TestCase
             $this->emulator_client
         );
     }
-
 }

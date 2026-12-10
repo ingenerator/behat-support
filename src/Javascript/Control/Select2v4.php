@@ -1,27 +1,40 @@
 <?php
+
 /**
  * @author    Andrew Coulton <andrew@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Javascript\Control;
 
-
+use BadMethodCallException;
 use Behat\Mink\Element\NodeElement;
 use Behat\Mink\Exception\ExpectationException;
 use Behat\Mink\Session;
 use Behat\Mink\WebAssert;
 use Ingenerator\BehatSupport\Assertion\Spin;
 use Ingenerator\BehatSupport\Mink\MinkBrowserChecker;
+use InvalidArgumentException;
+use UnexpectedValueException;
+
+use function array_diff;
+use function array_filter;
+use function array_keys;
+use function array_shift;
+use function count;
+use function json_encode;
+use function preg_match;
+use function preg_quote;
+use function sprintf;
+use function strip_tags;
+use function trim;
+
 use const JSON_PRETTY_PRINT;
 
 /**
- * Helper for the 4.x series of select2/select2
- *
- * @package test\behat\support
+ * Helper for the 4.x series of select2/select2.
  */
 class Select2v4
 {
-
     /**
      * @var WebAssert
      */
@@ -41,14 +54,14 @@ class Select2v4
     {
         MinkBrowserChecker::requireJavascript($session);
 
-        if ( ! $base_select->hasClass('select2-hidden-accessible')) {
-            throw new \UnexpectedValueException(
+        if (!$base_select->hasClass('select2-hidden-accessible')) {
+            throw new UnexpectedValueException(
                 'Control '.$base_select->getOuterHtml().' has not been initialised as select2'
             );
         }
-        $this->assert  = new WebAssert($session);
+        $this->assert = new WebAssert($session);
         $this->session = $session;
-        $this->select  = $base_select;
+        $this->select = $base_select;
     }
 
     /**
@@ -56,44 +69,39 @@ class Select2v4
      *
      *   $control = Select2v4::fromLabel($session, 'Choose Country');
      *
-     * @param Session          $session
      * @param string           $label
-     * @param NodeElement|NULL $container
      *
      * @return static
      */
-    public static function fromLabel(Session $session, $label, ?NodeElement $container = NULL)
+    public static function fromLabel(Session $session, $label, ?NodeElement $container = null)
     {
         $select = (new WebAssert($session))->fieldExists($label, $container);
 
         return new static($session, $select);
     }
 
-    /**
-     * @param array $captions
-     */
     public function assertOnlyHasUnderlyingOptionsMatching(array $captions)
     {
-        $found   = [];
+        $found = [];
         $options = $this->listCurrentUnderlyingOptions();
         foreach ($captions as $caption) {
             foreach ($options as $index => $option) {
-                if (\preg_match('/'.\preg_quote($caption).'/', $option)) {
+                if (preg_match('/'.preg_quote($caption).'/', $option)) {
                     unset($options[$index]);
                     $found[$caption] = $option;
                     break;
                 }
             }
         }
-        $diff = \array_filter(
+        $diff = array_filter(
             [
-                'missing' => \array_diff($captions, \array_keys($found)),
-                'extra'   => $options,
+                'missing' => array_diff($captions, array_keys($found)),
+                'extra' => $options,
             ]
         );
         if ($diff) {
-            throw new \UnexpectedValueException(
-                "Available underlying <option> values do not match:\n".\json_encode(
+            throw new UnexpectedValueException(
+                "Available underlying <option> values do not match:\n".json_encode(
                     $diff,
                     JSON_PRETTY_PRINT
                 )
@@ -102,7 +110,7 @@ class Select2v4
     }
 
     /**
-     * Wait for suggestions, then select the value with the given result caption
+     * Wait for suggestions, then select the value with the given result caption.
      *
      * @param string $result_caption
      */
@@ -111,10 +119,10 @@ class Select2v4
         Spin::fn(
             function () use ($result_caption) {
                 $choices = $this->listSearchSuggestions();
-                if ( ! isset($choices[$result_caption])) {
+                if (!isset($choices[$result_caption])) {
                     throw new ExpectationException(
-                        'Could not find a select 2 choice `'.$result_caption.'` in '.\json_encode(
-                            \array_keys($choices)
+                        'Could not find a select 2 choice `'.$result_caption.'` in '.json_encode(
+                            array_keys($choices)
                         ),
                         $this->session->getDriver()
                     );
@@ -127,23 +135,23 @@ class Select2v4
     }
 
     /**
-     * The text values of the selections displayed in the control
+     * The text values of the selections displayed in the control.
      *
      * @return string[]
      */
     public function getRenderedSelections()
     {
-        return \array_keys($this->listRenderedSelections($this->getComboBox()));
+        return array_keys($this->listRenderedSelections($this->getComboBox()));
     }
 
     /**
-     * The text values of the suggestions displayed in the search box
+     * The text values of the suggestions displayed in the search box.
      *
      * @return string[]
      */
     public function getRenderedSuggestions()
     {
-        return \array_keys($this->listSearchSuggestions());
+        return array_keys($this->listSearchSuggestions());
     }
 
     /**
@@ -155,7 +163,7 @@ class Select2v4
         foreach ($this->select->findAll('css', 'option') as $option) {
             /** @var NodeElement $option */
             if ($option->isSelected()) {
-                $results[$option->getValue()] = \trim($option->getText());
+                $results[$option->getValue()] = trim($option->getText());
             }
         }
 
@@ -170,29 +178,29 @@ class Select2v4
         $results = [];
         foreach ($this->select->findAll('css', 'option') as $option) {
             /** @var NodeElement $option */
-            $results[$option->getValue()] = \trim($option->getText());
+            $results[$option->getValue()] = trim($option->getText());
         }
 
         return $results;
     }
 
     /**
-     * Remove a selected value from a multi-select by matching on the caption
+     * Remove a selected value from a multi-select by matching on the caption.
      *
      * @param string $caption
      */
     public function removeSelection($caption)
     {
         $combo = $this->getComboBox();
-        if ( ! $combo->hasClass('select2-selection--multiple')) {
-            throw new \BadMethodCallException(
+        if (!$combo->hasClass('select2-selection--multiple')) {
+            throw new BadMethodCallException(
                 'Can only '.__METHOD__.' on a select2-selection--multiple - got '.$combo->getAttribute('class')
             );
         }
         $selections = $this->listRenderedSelections($combo);
-        if ( ! isset($selections[$caption])) {
-            throw new \InvalidArgumentException(
-                'No selection `'.$caption.'` in '.\json_encode(\array_keys($selections))
+        if (!isset($selections[$caption])) {
+            throw new InvalidArgumentException(
+                'No selection `'.$caption.'` in '.json_encode(array_keys($selections))
             );
         }
 
@@ -208,20 +216,20 @@ class Select2v4
         $this->typeSearchTerm($term);
         $this->waitForSuggestions();
         $suggestions = $this->getRenderedSuggestions();
-        if (\count($suggestions) !== 1) {
-            throw new \UnexpectedValueException(
-                \sprintf(
+        if (count($suggestions) !== 1) {
+            throw new UnexpectedValueException(
+                sprintf(
                     "Expected exactly one choice matching `%s`, got:\n%s",
                     $term,
-                    \json_encode($suggestions, JSON_PRETTY_PRINT)
+                    json_encode($suggestions, JSON_PRETTY_PRINT)
                 )
             );
         }
-        $this->chooseResult(\array_shift($suggestions));
+        $this->chooseResult(array_shift($suggestions));
     }
 
     /**
-     * Type a query, wait for suggestions, then select the suggestion matching $result
+     * Type a query, wait for suggestions, then select the suggestion matching $result.
      *
      * @param string $term   partial search query
      * @param string $result text of the result to choose
@@ -233,14 +241,14 @@ class Select2v4
     }
 
     /**
-     * Just type a query into the control (don't wait for suggestions)
+     * Just type a query into the control (don't wait for suggestions).
      *
      * @param string $term
      */
     public function typeSearchTerm($term)
     {
         $this->openSelect2();
-        $driver       = $this->session->getDriver();
+        $driver = $this->session->getDriver();
         $active_input = Spin::fn(
             function () use ($driver) {
                 return $driver->evaluateScript('return document.activeElement.attributes["aria-controls"].value');
@@ -252,7 +260,7 @@ class Select2v4
     }
 
     /**
-     * Wait for the control to finish loading suggestions after a search
+     * Wait for the control to finish loading suggestions after a search.
      */
     public function waitForSuggestions()
     {
@@ -264,7 +272,7 @@ class Select2v4
                 // With that bug, select2 clears the "searching" option and gives "could not be loaded" on subsequent key presses
                 $active_ajax = $this->session->evaluateScript('$.active;');
                 if ($active_ajax) {
-                    throw new \UnexpectedValueException('Ajax still running after search indicator cleared');
+                    throw new UnexpectedValueException('Ajax still running after search indicator cleared');
                 }
             }
         )
@@ -277,15 +285,13 @@ class Select2v4
      */
     protected function getComboBox()
     {
-        $parent    = $this->select->getParent();
+        $parent = $this->select->getParent();
         $selection = $this->assert->elementExists('css', '.select2-selection', $parent);
 
         return $selection;
     }
 
     /**
-     * @param NodeElement $combo
-     *
      * @return NodeElement[]
      */
     protected function listRenderedSelections(NodeElement $combo)
@@ -300,7 +306,7 @@ class Select2v4
         foreach ($choices as $choice) {
             /** @var NodeElement $choice */
             // Can't use getText as there's no guarantee these elements will be visible e.g. if control is hidden
-            $text              = \trim(\strip_tags($choice->getHtml()), "× \t\n\r");
+            $text = trim(strip_tags($choice->getHtml()), "× \t\n\r");
             $selections[$text] = $choice;
         }
 
@@ -312,10 +318,10 @@ class Select2v4
      */
     protected function listSearchSuggestions()
     {
-        $select_id  = $this->select->getAttribute('id');
+        $select_id = $this->select->getAttribute('id');
         $results_id = 'select2-'.$select_id.'-results';
-        $results    = $this->assert->elementExists('css', '#'.$results_id);
-        $items      = [];
+        $results = $this->assert->elementExists('css', '#'.$results_id);
+        $items = [];
         foreach ($results->findAll('xpath', '//li[@aria-selected]') as $result) {
             /** @var NodeElement $result */
             $items[$result->getText()] = $result;
@@ -327,13 +333,12 @@ class Select2v4
     protected function openSelect2()
     {
         $this->session->executeScript(
-            \sprintf(
+            sprintf(
                 "\$(%s).select2('open');",
-                \json_encode('#'.$this->select->getAttribute('id'))
+                json_encode('#'.$this->select->getAttribute('id'))
             )
         );
 
         // Wait for select2 to be open?
     }
-
 }

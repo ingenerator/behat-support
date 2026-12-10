@@ -2,7 +2,8 @@
 
 namespace Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension;
 
-class ConflictingPlaceholderDefinitionException extends \InvalidArgumentException
-{
+use InvalidArgumentException;
 
+class ConflictingPlaceholderDefinitionException extends InvalidArgumentException
+{
 }

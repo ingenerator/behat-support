@@ -43,7 +43,7 @@ class ScenarioPlaceholderExtension implements Extension
 
     public function process(ContainerBuilder $container)
     {
-        //no-op
+        // no-op
     }
 
     private function loadManagerService(ContainerBuilder $container): void
@@ -61,7 +61,6 @@ class ScenarioPlaceholderExtension implements Extension
         );
         $definition->addTag(ContextExtension::INITIALIZER_TAG, ['priority' => 0]);
         $container->setDefinition('scenario_placeholder.initializer', $definition);
-
     }
 
     private function loadArgumentTransformer(ContainerBuilder $container): void
@@ -73,5 +72,4 @@ class ScenarioPlaceholderExtension implements Extension
         $definition->addTag(TransformationExtension::ARGUMENT_TRANSFORMER_TAG, ['priority' => 0]);
         $container->setDefinition('scenario_placeholder.arg_transformer', $definition);
     }
-
 }

@@ -1,12 +1,18 @@
 <?php
+
 /**
  * @author    Andrew Coulton <andrew@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Javascript;
 
-
 use Behat\Mink\Session;
+use InvalidArgumentException;
+use RuntimeException;
+
+use function json_encode;
+use function strtr;
+use function uniqid;
 
 /**
  * Watches for a javascript event on the page, optionally collecting event arguments for inspection.
@@ -26,14 +32,11 @@ use Behat\Mink\Session;
  *     $button->click();
  *     $result = $waiter->waitFor('ajaxdone', 2000);
  *     $this->assertEquals('some info', $result['stuff']);
- *
- *
- * @package Ingenerator\BehatSupport\Javascript
  */
 class JSEventWaiter
 {
     /**
-     * @var \Behat\Mink\Session
+     * @var Session
      */
     protected $mink;
 
@@ -42,7 +45,7 @@ class JSEventWaiter
      */
     protected $bound_event_handles = [];
 
-    const BIND_SCRIPT = <<<'JS'
+    public const BIND_SCRIPT = <<<'JS'
         return (function($, selector, bind_event, capture_func) {
             try {
                 var result  = null,
@@ -72,7 +75,6 @@ class JSEventWaiter
 
 JS;
 
-
     public function __construct(Session $mink)
     {
         $this->mink = $mink;
@@ -89,26 +91,26 @@ JS;
      * @param string $selector     The element to bind on
      * @param string $capture_func A javascript event handler if you need to capture custom data
      */
-    public function capture($event, $selector, $capture_func = NULL)
+    public function capture($event, $selector, $capture_func = null)
     {
         if (isset($this->bound_event_handles[$event])) {
-            throw new \InvalidArgumentException('Already bound to '.$event.' : cannot bind again');
+            throw new InvalidArgumentException('Already bound to '.$event.' : cannot bind again');
         }
 
-        $this->bound_event_handles[$event] = \uniqid('_event_'.$event);
-        $script                            = \strtr(
+        $this->bound_event_handles[$event] = uniqid('_event_'.$event);
+        $script = strtr(
             static::BIND_SCRIPT,
             [
-                'BIND_HANDLE'  => $this->bound_event_handles[$event],
-                'SELECTOR'     => $this->encodeSelector($selector),
-                'BIND_EVENT'   => \json_encode($event),
-                'CAPTURE_FUNC' => $capture_func ?: 'function () { return true; }'
+                'BIND_HANDLE' => $this->bound_event_handles[$event],
+                'SELECTOR' => $this->encodeSelector($selector),
+                'BIND_EVENT' => json_encode($event),
+                'CAPTURE_FUNC' => $capture_func ?: 'function () { return true; }',
             ]
         );
 
         $result = $this->mink->evaluateScript($script);
-        if ( ! $result['ok']) {
-            throw new \RuntimeException('Could not bind to `'.$event.'`: '.$result['error']);
+        if (!$result['ok']) {
+            throw new RuntimeException('Could not bind to `'.$event.'`: '.$result['error']);
         }
     }
 
@@ -127,7 +129,7 @@ JS;
             case 'window':
                 return $selector;
             default:
-                return \json_encode($selector);
+                return json_encode($selector);
         }
     }
 
@@ -139,20 +141,19 @@ JS;
      */
     public function waitFor($event, $timeout_ms)
     {
-        if ( ! isset($this->bound_event_handles[$event])) {
-            throw new \InvalidArgumentException(
+        if (!isset($this->bound_event_handles[$event])) {
+            throw new InvalidArgumentException(
                 'Cannot wait for `'.$event.'`: it has not been captured'
             );
         }
 
         $handler = 'window.'.$this->bound_event_handles[$event];
-        if ( ! $this->mink->wait($timeout_ms, "$handler.isFired();")) {
-            throw new \RuntimeException(
+        if (!$this->mink->wait($timeout_ms, "$handler.isFired();")) {
+            throw new RuntimeException(
                 'Timed out waiting for '.$event.' to fire (after '.$timeout_ms.'ms)'
             );
         }
 
         return $this->mink->evaluateScript("$handler.getResult();");
     }
-
 }

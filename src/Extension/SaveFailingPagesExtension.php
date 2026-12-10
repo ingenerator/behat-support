@@ -1,10 +1,10 @@
 <?php
+
 /**
  * @author    Andrew Coulton <andrew@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Extension;
-
 
 use Behat\Behat\EventDispatcher\ServiceContainer\EventDispatcherExtension;
 use Behat\Testwork\ServiceContainer\Extension;
@@ -14,6 +14,8 @@ use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
+
+use function str_replace;
 
 class SaveFailingPagesExtension implements Extension
 {
@@ -38,8 +40,8 @@ class SaveFailingPagesExtension implements Extension
 
     public function load(ContainerBuilder $container, array $config)
     {
-        $base_path             = $container->getParameter('paths.base');
-        $config['output_path'] = \str_replace('%paths.base%', $base_path, $config['output_path']);
+        $base_path = $container->getParameter('paths.base');
+        $config['output_path'] = str_replace('%paths.base%', $base_path, $config['output_path']);
 
         $this->loadListener($container, $config);
     }
@@ -56,12 +58,10 @@ class SaveFailingPagesExtension implements Extension
         );
         $definition->addTag(EventDispatcherExtension::SUBSCRIBER_TAG, ['priority' => 0]);
         $container->setDefinition('save_failing_pages.listener', $definition);
-
     }
 
     public function process(ContainerBuilder $container)
     {
         // no-op
     }
-
 }

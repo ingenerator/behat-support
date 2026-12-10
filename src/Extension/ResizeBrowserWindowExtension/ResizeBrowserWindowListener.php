@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author    Craig Gosman <craig@ingenerator.com>
  */
@@ -23,17 +24,13 @@ class ResizeBrowserWindowListener implements EventSubscriberInterface
     protected $options;
 
     /**
-     * @var boolean
+     * @var bool
      */
-    protected $is_resized = FALSE;
+    protected $is_resized = false;
 
-    /**
-     * @param Mink  $mink
-     * @param array $options
-     */
     public function __construct(Mink $mink, array $options)
     {
-        $this->mink    = $mink;
+        $this->mink = $mink;
         $this->options = $options;
     }
 
@@ -45,13 +42,11 @@ class ResizeBrowserWindowListener implements EventSubscriberInterface
     }
 
     /**
-     * Hook fired before every scenario that starts (or checks status of) phantomjs when first required
-     *
-     * @param BeforeScenarioTested $event
+     * Hook fired before every scenario that starts (or checks status of) phantomjs when first required.
      */
     public function beforeScenario(BeforeScenarioTested $event)
     {
-        if ( ! $event->getScenario()->hasTag('javascript')) {
+        if (!$event->getScenario()->hasTag('javascript')) {
             return;
         }
 
@@ -63,8 +58,6 @@ class ResizeBrowserWindowListener implements EventSubscriberInterface
         $selenium = $this->mink->getSession('selenium2');
         $selenium->start();
         $selenium->resizeWindow($this->options['window-width'], $this->options['window-height']);
-        $this->is_resized = TRUE;
+        $this->is_resized = true;
     }
-
 }
-

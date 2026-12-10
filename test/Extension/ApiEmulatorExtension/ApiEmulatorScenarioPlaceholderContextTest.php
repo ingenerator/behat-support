@@ -14,29 +14,27 @@ use Symfony\Component\HttpClient\MockHttpClient;
 
 class ApiEmulatorScenarioPlaceholderContextTest extends TestCase
 {
-
-    public function test_it_is_scenario_placeholder_and_api_emulator_aware()
+    public function testItIsScenarioPlaceholderAndApiEmulatorAware()
     {
         $subject = $this->newSubject();
         $this->assertInstanceOf(ScenarioPlaceholderAwareContext::class, $subject);
         $this->assertInstanceOf(ApiEmulatorAwareContext::class, $subject);
     }
 
-
     #[TestWith(['api_emulator', 'base_url', 'http://my-emulator.url.test:9000'])]
     #[TestWith(['api_emulator', 'base_ping_url', 'http://my-emulator.url.test:9000/ping-200'])]
-    public function test_it_registers_expected_placeholders($type, $arg, $expect)
+    public function testItRegistersExpectedPlaceholders($type, $arg, $expect)
     {
         $subject = $this->newSubject();
         $subject->setApiEmulator($this->stubEmulatorClientWithBaseUrl('http://my-emulator.url.test:9000'));
 
-        $manager = new ScenarioPlaceholderManager;
+        $manager = new ScenarioPlaceholderManager();
         $subject->setScenarioPlaceholders($manager);
 
         $this->assertSame($expect, $manager->transform($type, $arg));
     }
 
-    public function test_its_placeholder_throws_on_unexpected_arg()
+    public function testItsPlaceholderThrowsOnUnexpectedArg()
     {
         $subject = $this->newSubject();
         $manager = new ScenarioPlaceholderManager();
@@ -47,12 +45,12 @@ class ApiEmulatorScenarioPlaceholderContextTest extends TestCase
         $manager->transform('api_emulator', 'foobar');
     }
 
-    public function test_users_can_customise_the_placeholder_type()
+    public function testUsersCanCustomiseThePlaceholderType()
     {
         $subject = new ApiEmulatorScenarioPlaceholderContext('my_random_type');
         $subject->setApiEmulator($this->stubEmulatorClientWithBaseUrl('http://my-emulator.url.test:9000'));
 
-        $manager = new ScenarioPlaceholderManager;
+        $manager = new ScenarioPlaceholderManager();
         $subject->setScenarioPlaceholders($manager);
 
         $this->assertSame(
@@ -63,12 +61,11 @@ class ApiEmulatorScenarioPlaceholderContextTest extends TestCase
 
     private function newSubject(): ApiEmulatorScenarioPlaceholderContext
     {
-        return new ApiEmulatorScenarioPlaceholderContext;
+        return new ApiEmulatorScenarioPlaceholderContext();
     }
 
     private function stubEmulatorClientWithBaseUrl(string $base_url): ApiEmulatorClient
     {
-        return new ApiEmulatorClient(new MockHttpClient, $base_url);
+        return new ApiEmulatorClient(new MockHttpClient(), $base_url);
     }
-
 }

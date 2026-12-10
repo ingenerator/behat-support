@@ -1,8 +1,8 @@
 <?php
+
 /**
  * @author    Craig Gosman <craig@ingenerator.com>
  */
-
 
 namespace Ingenerator\BehatSupport\Mink;
 
@@ -14,36 +14,30 @@ use DMore\ChromeDriver\ChromeDriver;
 
 class MinkBrowserChecker
 {
-
     /**
-     * Sugar to get/enforce a ChromeDriver instance with type hinting when necessary
+     * Sugar to get/enforce a ChromeDriver instance with type hinting when necessary.
      *
      * Occasionally we specifically need a ChromeDriver - e.g. to call additional methods that are
      * not part of the standard Mink interface. This should generally be avoided, but if necessary
      * this simplifies asserting the driver is correct and providing type-hinting to the IDE.
      *
-     * @param \Behat\Mink\Session $session
-     *
-     * @return \DMore\ChromeDriver\ChromeDriver
-     * @throws \Behat\Mink\Exception\UnsupportedDriverActionException
+     * @throws UnsupportedDriverActionException
      */
     public static function requireChromeDriver(Session $session): ChromeDriver
     {
         return static::requireDriverType(ChromeDriver::class, $session);
     }
 
-
     /**
-     * Sugar to get/enforce a GoutteDriver instance with type hinting when necessary
+     * Sugar to get/enforce a GoutteDriver instance with type hinting when necessary.
      *
      * Occasionally we specifically need a GoutteDriver - e.g. to call additional methods that are
      * not part of the standard Mink interface. This should generally be avoided, but if necessary
      * this simplifies asserting the driver is correct and providing type-hinting to the IDE.
      *
-     * @param \Behat\Mink\Session $session
+     * @return ChromeDriver
      *
-     * @return \DMore\ChromeDriver\ChromeDriver
-     * @throws \Behat\Mink\Exception\UnsupportedDriverActionException
+     * @throws UnsupportedDriverActionException
      */
     public static function requireGoutteDriver(Session $session): GoutteDriver
     {
@@ -60,16 +54,12 @@ class MinkBrowserChecker
     }
 
     /**
-     * Guard against drivers which don't support JS
-     *
-     * @param Session $session
+     * Guard against drivers which don't support JS.
      */
     public static function requireJavascript(Session $session)
     {
-        //guard against drivers which don't support JS
+        // guard against drivers which don't support JS
         $driver = $session->getDriver();
         $driver->evaluateScript('return true');
-
     }
-
 }

@@ -5,11 +5,10 @@ namespace Ingenerator\BehatSupport\Extension\ApiEmulatorExtension;
 use function uniqid;
 
 /**
- * Represents a request captured by the emulator
+ * Represents a request captured by the emulator.
  */
 class ApiEmulatorCapturedRequest
 {
-
     /**
      * @internal use for testing
      */
@@ -44,6 +43,5 @@ class ApiEmulatorCapturedRequest
         public readonly array $headers,
         public readonly array $parsed_body,
     ) {
-
     }
 }

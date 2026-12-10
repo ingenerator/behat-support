@@ -5,11 +5,11 @@ namespace Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension;
 use Behat\Behat\EventDispatcher\Event\ScenarioTested;
 use Ingenerator\BehatSupport\Param\DateParam;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+
 use function array_key_exists;
 
 class ScenarioPlaceholderManager implements EventSubscriberInterface
 {
-
     /**
      * @var array<string,callable>
      */
@@ -56,7 +56,7 @@ class ScenarioPlaceholderManager implements EventSubscriberInterface
 
     public function reset(): void
     {
-        $this->lookups   = [];
+        $this->lookups = [];
         $this->callbacks = [
             'date' => $this->transformDate(...),
         ];
@@ -69,7 +69,7 @@ class ScenarioPlaceholderManager implements EventSubscriberInterface
         }
 
         if (array_key_exists($type, $this->lookups)) {
-            if ( ! array_key_exists($arg, $this->lookups[$type])) {
+            if (!array_key_exists($arg, $this->lookups[$type])) {
                 throw new UndefinedScenarioPlaceholderException(
                     sprintf(
                         '"%s" is not registered in the "%s" placeholder lookup table',

@@ -19,10 +19,9 @@ use PHPUnit\Framework\TestCase;
 
 class ScenarioPlaceholderArgumentTransformerTest extends TestCase
 {
-
     private ScenarioPlaceholderManager $manager;
 
-    public function test_it_is_initialisable()
+    public function testItIsInitialisable()
     {
         $this->assertInstanceOf(ScenarioPlaceholderArgumentTransformer::class, $this->newSubject());
     }
@@ -30,15 +29,15 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     public static function provider_expected_type_support()
     {
         return [
-            'string'     => ['foo', TRUE],
-            'table'      => [TableNode::fromList(['anything']), TRUE],
-            'pystring'   => [new PyStringNode(['a string'], 152), TRUE],
-            'unexpected' => [new DateTimeImmutable, FALSE],
+            'string' => ['foo', true],
+            'table' => [TableNode::fromList(['anything']), true],
+            'pystring' => [new PyStringNode(['a string'], 152), true],
+            'unexpected' => [new DateTimeImmutable(), false],
         ];
     }
 
     #[DataProvider('provider_expected_type_support')]
-    public function test_it_supports_expected_argument_types($argumentValue, $expect)
+    public function testItSupportsExpectedArgumentTypes($argumentValue, $expect)
     {
         $subject = $this->newSubject();
         $this->assertSame(
@@ -54,7 +53,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     #[TestWith(['{{reverse:Bill}}', 'lliB'])]
     #[TestWith(['John and {{reverse:Bill}}', 'John and lliB'])]
     #[TestWith(['John, {{reverse:Bill}}, and Peter', 'John, lliB, and Peter'])]
-    public function test_it_can_transform_simple_strings_using_the_manager($argumentValue, $expect)
+    public function testItCanTransformSimpleStringsUsingTheManager($argumentValue, $expect)
     {
         $subject = $this->newSubject();
         $this->assertSame($expect, $subject->transformArgument($this->stubDefinitionCall(), 0, $argumentValue));
@@ -63,11 +62,11 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     public static function provider_parse_tables()
     {
         return [
-            'one cell'             => [
+            'one cell' => [
                 new TableNode([['one', '{{reverse:Bill}}']]),
                 new TableNode([['one', 'lliB']]),
             ],
-            'multiple cells'       => [
+            'multiple cells' => [
                 new TableNode(
                     [
                         ['one', 'two', 'three'],
@@ -91,9 +90,9 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     }
 
     #[DataProvider('provider_parse_tables')]
-    public function test_it_can_transform_tables_using_the_manager(TableNode $argument, TableNode $expect)
+    public function testItCanTransformTablesUsingTheManager(TableNode $argument, TableNode $expect)
     {
-        $subject     = $this->newSubject();
+        $subject = $this->newSubject();
         $transformed = $subject->transformArgument($this->stubDefinitionCall(), 0, $argument);
         $this->assertEquals($expect, $transformed);
         $this->assertNotSame($transformed, $argument, 'Returns a new instance with modified values');
@@ -102,7 +101,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     public static function provider_parse_pystrings()
     {
         return [
-            'one replacement'       => [
+            'one replacement' => [
                 new PyStringNode(['{{reverse:Bill}}'], 123),
                 new PyStringNode(['lliB'], 123),
             ],
@@ -114,9 +113,9 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     }
 
     #[DataProvider('provider_parse_pystrings')]
-    public function test_it_can_transform_pystrings_using_the_manager(PyStringNode $argument, PyStringNode $expect)
+    public function testItCanTransformPystringsUsingTheManager(PyStringNode $argument, PyStringNode $expect)
     {
-        $subject     = $this->newSubject();
+        $subject = $this->newSubject();
         $transformed = $subject->transformArgument($this->stubDefinitionCall(), 0, $argument);
         $this->assertEquals($expect, $transformed);
         $this->assertNotSame($transformed, $argument, 'Returns a new instance with modified values');
@@ -131,16 +130,16 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     }
 
     #[DataProvider('provider_unchanged')]
-    public function test_it_returns_original_instances_if_table_or_pystring_unchanged(PyStringNode|TableNode $input)
+    public function testItReturnsOriginalInstancesIfTableOrPystringUnchanged(PyStringNode|TableNode $input)
     {
         $this->assertSame($input, $this->newSubject()->transformArgument($this->stubDefinitionCall(), 0, $input));
     }
 
-    public function test_it_throws_if_called_with_unexpected_arg_type()
+    public function testItThrowsIfCalledWithUnexpectedArgType()
     {
-        $subject        = $this->newSubject();
+        $subject = $this->newSubject();
         $definitionCall = $this->stubDefinitionCall();
-        $argumentValue  = new DateTimeImmutable;
+        $argumentValue = new DateTimeImmutable();
         $this->assertFalse($subject->supportsDefinitionAndArgument($definitionCall, 0, $argumentValue));
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('DateTimeImmutable');
@@ -150,7 +149,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->manager = new ScenarioPlaceholderManager;
+        $this->manager = new ScenarioPlaceholderManager();
         $this->manager->registerCallback('reverse', strrev(...));
     }
 
@@ -158,7 +157,6 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     {
         return new ScenarioPlaceholderArgumentTransformer($this->manager);
     }
-
 
     private function stubDefinitionCall(): DefinitionCall
     {

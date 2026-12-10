@@ -8,9 +8,8 @@ use Behat\Behat\Context\Initializer\ContextInitializer;
 class ScenarioPlaceholderContextInitializer implements ContextInitializer
 {
     public function __construct(
-        private readonly ScenarioPlaceholderManager $manager
-    )
-    {
+        private readonly ScenarioPlaceholderManager $manager,
+    ) {
     }
 
     public function initializeContext(Context $context)
@@ -19,5 +18,4 @@ class ScenarioPlaceholderContextInitializer implements ContextInitializer
             $context->setScenarioPlaceholders($this->manager);
         }
     }
-
 }

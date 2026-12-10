@@ -6,11 +6,10 @@ use Behat\Behat\Context\Context;
 use Behat\Behat\Context\Initializer\ContextInitializer;
 
 /**
- * Assigns the database state to contexts that require it
+ * Assigns the database state to contexts that require it.
  */
 class BehatDbInitialiser implements ContextInitializer
 {
-
     /**
      * @var BehatDbMaintainer
      */
@@ -22,9 +21,7 @@ class BehatDbInitialiser implements ContextInitializer
     }
 
     /**
-     * Called once for each context at the start of each scenario, injects the dependencies if required
-     *
-     * @param Context $context
+     * Called once for each context at the start of each scenario, injects the dependencies if required.
      */
     public function initializeContext(Context $context)
     {
@@ -32,5 +29,4 @@ class BehatDbInitialiser implements ContextInitializer
             $context->setBehatDb($this->db_maintainer->getBehatDb(), $this->db_maintainer->getTestDataManager());
         }
     }
-
 }

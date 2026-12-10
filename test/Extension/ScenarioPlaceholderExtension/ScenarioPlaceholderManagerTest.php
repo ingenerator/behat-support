@@ -5,18 +5,17 @@ namespace test\Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension;
 use Behat\Behat\EventDispatcher\Event\ScenarioTested;
 use DateTimeImmutable;
 use Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension\ConflictingPlaceholderDefinitionException;
-use Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension\InvalidScenarioPlaceholderException;
 use Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension\ScenarioPlaceholderManager;
 use Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension\UndefinedScenarioPlaceholderException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+
 use function strrev;
 
 class ScenarioPlaceholderManagerTest extends TestCase
 {
-
-    public function test_it_is_initialisable()
+    public function testItIsInitialisable()
     {
         $this->assertInstanceOf(ScenarioPlaceholderManager::class, $this->newSubject());
     }
@@ -24,26 +23,26 @@ class ScenarioPlaceholderManagerTest extends TestCase
     public static function provider_dates()
     {
         return [
-            'tomorrow'  => ['Y-m-(d+1)', (new DateTimeImmutable('tomorrow'))->format('Y-m-d')],
+            'tomorrow' => ['Y-m-(d+1)', (new DateTimeImmutable('tomorrow'))->format('Y-m-d')],
             'next year' => ['(Y+1)-03-02', (date('Y') + 1).'-03-02'],
             'custom format' => ['(Y+1)-03-02 as j M y', '2 Mar '.(date('y') + 1)],
         ];
     }
 
     #[DataProvider('provider_dates')]
-    public function test_it_can_transform_date_params_out_of_the_box(string $arg, string $expect)
+    public function testItCanTransformDateParamsOutOfTheBox(string $arg, string $expect)
     {
         $this->assertSame($expect, $this->newSubject()->transform('date', $arg));
     }
 
-    public function test_it_can_transform_registered_lookups()
+    public function testItCanTransformRegisteredLookups()
     {
         $subject = $this->newSubject();
         $subject->registerLookup('customer_id', 'Brian Jones', '921');
         $this->assertSame('921', $subject->transform('customer_id', 'Brian Jones'));
     }
 
-    public function test_it_throws_if_lookup_value_not_registered()
+    public function testItThrowsIfLookupValueNotRegistered()
     {
         $subject = $this->newSubject();
         $subject->registerLookup('customer_id', 'Bill Graham', '912');
@@ -52,7 +51,7 @@ class ScenarioPlaceholderManagerTest extends TestCase
         $subject->transform('customer_id', 'Brian Jones');
     }
 
-    public function test_it_throws_if_placeholder_type_not_registered()
+    public function testItThrowsIfPlaceholderTypeNotRegistered()
     {
         $subject = $this->newSubject();
         $subject->registerLookup('customer_id', 'John G', '923');
@@ -63,10 +62,10 @@ class ScenarioPlaceholderManagerTest extends TestCase
 
     #[TestWith(['customer_id', 'Bill K', '024'])]
     #[TestWith(['reverse', 'James', 'semaJ'])]
-    public function test_registered_transforms_are_reset_after_each_scenario($type, $arg, $expect_first_time)
+    public function testRegisteredTransformsAreResetAfterEachScenario($type, $arg, $expect_first_time)
     {
-        $events  = ScenarioPlaceholderManager::getSubscribedEvents();
-        $method  = $events[ScenarioTested::AFTER][0];
+        $events = ScenarioPlaceholderManager::getSubscribedEvents();
+        $method = $events[ScenarioTested::AFTER][0];
         $subject = $this->newSubject();
         $subject->registerLookup('customer_id', 'Bill K', '024');
         $subject->registerCallback('reverse', strrev(...));
@@ -78,39 +77,39 @@ class ScenarioPlaceholderManagerTest extends TestCase
         $subject->transform($type, $arg);
     }
 
-    public function test_it_can_transform_with_registered_callbacks()
+    public function testItCanTransformWithRegisteredCallbacks()
     {
         $subject = $this->newSubject();
-        $subject->registerCallback('reverse', fn($arg) => strrev($arg));
+        $subject->registerCallback('reverse', fn ($arg) => strrev($arg));
         $this->assertSame('nairb', $subject->transform('reverse', 'brian'));
     }
 
-    public function test_builtin_transforms_work_after_reset()
+    public function testBuiltinTransformsWorkAfterReset()
     {
         $subject = $this->newSubject();
-        $before  = $subject->transform('date', 'Y-(m-2)-03');
+        $before = $subject->transform('date', 'Y-(m-2)-03');
         $subject->reset();
         $this->assertSame($before, $subject->transform('date', 'Y-(m-2)-03'));
     }
 
-    public function test_cannot_register_lookup_that_conflicts_with_callbacks()
+    public function testCannotRegisterLookupThatConflictsWithCallbacks()
     {
         $subject = $this->newSubject();
-        $subject->registerCallback('customer', fn($arg) => $arg);
+        $subject->registerCallback('customer', fn ($arg) => $arg);
         $this->expectException(ConflictingPlaceholderDefinitionException::class);
         $subject->registerLookup('customer', 'Brian', '123');
     }
 
-    public function test_cannot_register_callback_that_conflicts_with_lookup()
+    public function testCannotRegisterCallbackThatConflictsWithLookup()
     {
         $subject = $this->newSubject();
         $subject->registerLookup('customer', 'Brian', '123');
         $this->expectException(ConflictingPlaceholderDefinitionException::class);
-        $subject->registerCallback('customer', fn($arg) => $arg);
+        $subject->registerCallback('customer', fn ($arg) => $arg);
     }
 
     private function newSubject(): ScenarioPlaceholderManager
     {
-        return new ScenarioPlaceholderManager;
+        return new ScenarioPlaceholderManager();
     }
 }

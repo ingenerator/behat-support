@@ -38,5 +38,4 @@ class ApiEmulatorScenarioPlaceholderContext implements Context, ScenarioPlacehol
             }
         );
     }
-
 }
