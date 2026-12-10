@@ -58,7 +58,7 @@ class HashTableNode extends TableNode
     {
         usort(
             $rows,
-            fn ($a, $b) => strcmp($a[$sort_column], $b[$sort_column])
+            fn (array $a, array $b): int => strcmp($a[$sort_column], $b[$sort_column])
         );
 
         return static::withRows($rows);

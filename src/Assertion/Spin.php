@@ -72,7 +72,7 @@ class Spin
      *
      * @return Spin
      */
-    public static function fn($assertion)
+    public static function fn($assertion): static
     {
         return new static($assertion);
     }
@@ -82,10 +82,10 @@ class Spin
      *
      * @param int $retry_count
      */
-    public function forAttempts($retry_count)
+    public function forAttempts($retry_count): mixed
     {
         return $this->retryAssertionWhile(
-            function () use (&$retries, $retry_count) {
+            function () use (&$retries, $retry_count): bool {
                 ++$retries;
 
                 return $retries < $retry_count;
@@ -101,7 +101,7 @@ class Spin
      * @throws UnsupportedDriverActionException
      * @throws Exception
      */
-    protected function retryAssertionWhile($should_retry)
+    protected function retryAssertionWhile($should_retry): mixed
     {
         $last_exception = null;
         do {
@@ -138,12 +138,12 @@ class Spin
      *
      * @param float $seconds
      */
-    public function forSeconds($seconds)
+    public function forSeconds($seconds): mixed
     {
         $end_by = microtime(true) + $seconds;
 
         return $this->retryAssertionWhile(
-            fn () => microtime(true) < $end_by
+            fn (): bool => microtime(true) < $end_by
         );
     }
 
@@ -154,7 +154,7 @@ class Spin
      *
      * @return $this
      */
-    public function setDelayMs($delay)
+    public function setDelayMs($delay): static
     {
         $this->delay_ms = $delay;
 
@@ -164,7 +164,7 @@ class Spin
     /**
      * @return $this
      */
-    public function setExceptionFilter(callable $filter)
+    public function setExceptionFilter(callable $filter): static
     {
         $this->exception_filter = $filter;
 

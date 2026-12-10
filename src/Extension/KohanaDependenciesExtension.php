@@ -21,7 +21,7 @@ use function class_exists;
 
 class KohanaDependenciesExtension implements Extension
 {
-    public function configure(ArrayNodeDefinition $builder)
+    public function configure(ArrayNodeDefinition $builder): void
     {
         // No configuration
     }
@@ -31,12 +31,12 @@ class KohanaDependenciesExtension implements Extension
         return 'kohana_dependencies';
     }
 
-    public function initialize(ExtensionManager $extensionManager)
+    public function initialize(ExtensionManager $extensionManager): void
     {
         // No-op (this could be a place to warn if the bootstrapping extension isn't loaded)
     }
 
-    public function load(ContainerBuilder $container, array $config)
+    public function load(ContainerBuilder $container, array $config): void
     {
         if (!class_exists('\Dependencies')) {
             throw new RuntimeException('No `\Dependencies` class found : is Kohana bootstrapped?');
@@ -53,7 +53,7 @@ class KohanaDependenciesExtension implements Extension
         $container->setDefinition('kohana_dependencies.initializer', $definition);
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // No-op
     }

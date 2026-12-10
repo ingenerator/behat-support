@@ -23,7 +23,7 @@ class BehatDbInitialiser implements ContextInitializer
     /**
      * Called once for each context at the start of each scenario, injects the dependencies if required.
      */
-    public function initializeContext(Context $context)
+    public function initializeContext(Context $context): void
     {
         if ($context instanceof BehatDbAwareContext) {
             $context->setBehatDb($this->db_maintainer->getBehatDb(), $this->db_maintainer->getTestDataManager());

@@ -46,7 +46,7 @@ class ScenarioPlaceholderArgumentTransformer implements ArgumentTransformer
     {
         return preg_replace_callback(
             '/\{\{(?P<type>.+?):(?P<args>.+?)}}/',
-            fn ($matches) => $this->placeholder_manager->transform($matches['type'], $matches['args']),
+            fn ($matches): string => $this->placeholder_manager->transform($matches['type'], $matches['args']),
             $value
         );
     }
@@ -54,7 +54,7 @@ class ScenarioPlaceholderArgumentTransformer implements ArgumentTransformer
     private function transformTable(TableNode $value): TableNode
     {
         $transformed_rows = array_map(
-            fn ($row) => array_map($this->transformString(...), $row),
+            fn (array $row): array => array_map($this->transformString(...), $row),
             $value->getRows()
         );
         if ($transformed_rows !== $value->getRows()) {

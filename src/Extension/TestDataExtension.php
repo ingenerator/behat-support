@@ -19,7 +19,7 @@ use Symfony\Component\DependencyInjection\Reference;
 
 class TestDataExtension implements Extension
 {
-    public function configure(ArrayNodeDefinition $builder)
+    public function configure(ArrayNodeDefinition $builder): void
     {
         // No-op
     }
@@ -29,12 +29,12 @@ class TestDataExtension implements Extension
         return 'test_data';
     }
 
-    public function initialize(ExtensionManager $extensionManager)
+    public function initialize(ExtensionManager $extensionManager): void
     {
         // No-op
     }
 
-    public function load(ContainerBuilder $container, array $config)
+    public function load(ContainerBuilder $container, array $config): void
     {
         $this->loadMaintainer($container);
         $this->loadInitialiser($container);
@@ -54,7 +54,7 @@ class TestDataExtension implements Extension
         $container->setDefinition('test_data.initializer', $definition);
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // No-op
     }

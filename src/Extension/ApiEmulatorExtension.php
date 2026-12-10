@@ -25,7 +25,7 @@ class ApiEmulatorExtension implements Extension
         return 'api_emulator';
     }
 
-    public function configure(ArrayNodeDefinition $builder)
+    public function configure(ArrayNodeDefinition $builder): void
     {
         $builder
             ->children()
@@ -40,12 +40,12 @@ class ApiEmulatorExtension implements Extension
             ->end();
     }
 
-    public function initialize(ExtensionManager $extensionManager)
+    public function initialize(ExtensionManager $extensionManager): void
     {
         // no-op
     }
 
-    public function load(ContainerBuilder $container, array $config)
+    public function load(ContainerBuilder $container, array $config): void
     {
         $this->loadEmulatorHttpClientService($container);
         $this->loadEmulatorClientService($container, $config);
@@ -84,7 +84,7 @@ class ApiEmulatorExtension implements Extension
         $container->setDefinition('api_emulator.initializer', $definition);
     }
 
-    private function loadEventListener(ContainerBuilder $container, array $config)
+    private function loadEventListener(ContainerBuilder $container, array $config): void
     {
         $definition = new Definition(
             ApiEmulatorEventSubscriber::class,
@@ -98,7 +98,7 @@ class ApiEmulatorExtension implements Extension
         $container->setDefinition('api_emulator.listener', $definition);
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // no-op
     }

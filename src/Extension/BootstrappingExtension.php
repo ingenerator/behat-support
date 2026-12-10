@@ -17,7 +17,7 @@ use function str_replace;
 
 class BootstrappingExtension implements Extension
 {
-    public function configure(ArrayNodeDefinition $builder)
+    public function configure(ArrayNodeDefinition $builder): void
     {
         $builder
             ->children()
@@ -31,12 +31,12 @@ class BootstrappingExtension implements Extension
         return 'bootstrapping';
     }
 
-    public function initialize(ExtensionManager $extensionManager)
+    public function initialize(ExtensionManager $extensionManager): void
     {
         // No-op
     }
 
-    public function load(ContainerBuilder $container, array $config)
+    public function load(ContainerBuilder $container, array $config): void
     {
         $base_path = $container->getParameter('paths.base');
         $bootstrap = str_replace('%paths.base%', $base_path, $config['bootstrap_path']);
@@ -46,7 +46,7 @@ class BootstrappingExtension implements Extension
         require_once $bootstrap;
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // No-op
     }

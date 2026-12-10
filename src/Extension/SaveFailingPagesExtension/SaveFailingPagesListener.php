@@ -63,7 +63,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         ];
     }
 
-    public function saveFailedPage(AfterStepTested $event)
+    public function saveFailedPage(AfterStepTested $event): void
     {
         if ($event->getTestResult()->getResultCode() !== TestResult::FAILED) {
             return;
@@ -102,10 +102,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         }
     }
 
-    /**
-     * @return bool
-     */
-    protected function isSessionStarted()
+    protected function isSessionStarted(): bool
     {
         if (!$this->mink->isSessionStarted()) {
             return false;
@@ -120,7 +117,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         return true;
     }
 
-    protected function getOutputFilename(AfterStepTested $event)
+    protected function getOutputFilename(AfterStepTested $event): string
     {
         return sprintf(
             '%s/%03d-%s-L%s',
