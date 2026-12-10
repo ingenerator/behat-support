@@ -19,7 +19,7 @@ class ScenarioPlaceholderExtension implements Extension
 {
     private const string MANAGER_SERVICE_ID = 'scenario_placeholder.manager';
 
-    public function configure(ArrayNodeDefinition $builder)
+    public function configure(ArrayNodeDefinition $builder): void
     {
         // no-op
     }
@@ -29,19 +29,19 @@ class ScenarioPlaceholderExtension implements Extension
         return 'scenario_placeholder';
     }
 
-    public function initialize(ExtensionManager $extensionManager)
+    public function initialize(ExtensionManager $extensionManager): void
     {
         // no-op
     }
 
-    public function load(ContainerBuilder $container, array $config)
+    public function load(ContainerBuilder $container, array $config): void
     {
         $this->loadManagerService($container);
         $this->loadContextInitializer($container);
         $this->loadArgumentTransformer($container);
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // no-op
     }

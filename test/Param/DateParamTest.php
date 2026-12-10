@@ -16,7 +16,7 @@ use function date;
 
 class DateParamTest extends TestCase
 {
-    public function testItParsesStringToDateTimeImmutable()
+    public function testItParsesStringToDateTimeImmutable(): void
     {
         $this->assertInstanceOf(
             DateTimeImmutable::class,
@@ -28,7 +28,7 @@ class DateParamTest extends TestCase
     #[TestWith(['Y+1-m-d'])]
     #[TestWith(['Y-(m+1-d'])]
     #[TestWith(['Y-(m*1)-d'])]
-    public function testItThrowsOnInvalidSpecification($string)
+    public function testItThrowsOnInvalidSpecification($string): void
     {
         $this->expectException(InvalidArgumentException::class);
         DateParam::parse($string);
@@ -36,14 +36,14 @@ class DateParamTest extends TestCase
 
     #[TestWith(['today'])]
     #[TestWith(['Y-m-d'])]
-    public function testItParsesCurrentDateRelativeToTodayByDefault($string)
+    public function testItParsesCurrentDateRelativeToTodayByDefault($string): void
     {
         $this->assertSame(date('Y-m-d 00:00:00'), DateParam::parse($string)->format('Y-m-d H:i:s'));
     }
 
     #[TestWith(['today'])]
     #[TestWith(['Y-m-d'])]
-    public function testItParsesCurrentDateRelativeToOptionalReferenceDate($string)
+    public function testItParsesCurrentDateRelativeToOptionalReferenceDate($string): void
     {
         $ref = new DateTimeImmutable('2017-07-21');
         $this->assertEquals($ref, DateParam::parse($string, $ref));
@@ -53,7 +53,7 @@ class DateParamTest extends TestCase
     #[TestWith(['2017-03-18', 'Y-05-d', '2017-05-18 00:00:00'])]
     #[TestWith(['2017-03-18', '2019-m-d', '2019-03-18 00:00:00'])]
     #[TestWith(['2017-03-18', '2019-05-07', '2019-05-07 00:00:00'])]
-    public function testItParsesDatesWithSimpleNumericOverrides($ref_date, $string, $expect)
+    public function testItParsesDatesWithSimpleNumericOverrides($ref_date, $string, $expect): void
     {
         $ref_date = DateTimeImmutable::createFromFormat('!Y-m-d', $ref_date);
         $this->assertEquals($expect, DateParam::parse($string, $ref_date)->format('Y-m-d H:i:s'));
@@ -72,7 +72,7 @@ class DateParamTest extends TestCase
         $ref_date,
         $string,
         $expect,
-    ) {
+    ): void {
         $ref_date = DateTimeImmutable::createFromFormat('!Y-m-d', $ref_date);
         $this->assertEquals($expect, DateParam::parse($string, $ref_date)->format('Y-m-d H:i:s'));
     }
@@ -85,7 +85,7 @@ class DateParamTest extends TestCase
         $ref_date,
         $string,
         $expect,
-    ) {
+    ): void {
         $ref_date = DateTimeImmutable::createFromFormat('!Y-m-d', $ref_date);
         $this->assertEquals($expect, DateParam::parse($string, $ref_date)->format('Y-m-d H:i:s'));
     }

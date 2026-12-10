@@ -14,7 +14,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
 
 class ApiEmulatorScenarioPlaceholderContextTest extends TestCase
 {
-    public function testItIsScenarioPlaceholderAndApiEmulatorAware()
+    public function testItIsScenarioPlaceholderAndApiEmulatorAware(): void
     {
         $subject = $this->newSubject();
         $this->assertInstanceOf(ScenarioPlaceholderAwareContext::class, $subject);
@@ -23,7 +23,7 @@ class ApiEmulatorScenarioPlaceholderContextTest extends TestCase
 
     #[TestWith(['api_emulator', 'base_url', 'http://my-emulator.url.test:9000'])]
     #[TestWith(['api_emulator', 'base_ping_url', 'http://my-emulator.url.test:9000/ping-200'])]
-    public function testItRegistersExpectedPlaceholders($type, $arg, $expect)
+    public function testItRegistersExpectedPlaceholders($type, $arg, $expect): void
     {
         $subject = $this->newSubject();
         $subject->setApiEmulator($this->stubEmulatorClientWithBaseUrl('http://my-emulator.url.test:9000'));
@@ -34,7 +34,7 @@ class ApiEmulatorScenarioPlaceholderContextTest extends TestCase
         $this->assertSame($expect, $manager->transform($type, $arg));
     }
 
-    public function testItsPlaceholderThrowsOnUnexpectedArg()
+    public function testItsPlaceholderThrowsOnUnexpectedArg(): void
     {
         $subject = $this->newSubject();
         $manager = new ScenarioPlaceholderManager();
@@ -45,7 +45,7 @@ class ApiEmulatorScenarioPlaceholderContextTest extends TestCase
         $manager->transform('api_emulator', 'foobar');
     }
 
-    public function testUsersCanCustomiseThePlaceholderType()
+    public function testUsersCanCustomiseThePlaceholderType(): void
     {
         $subject = new ApiEmulatorScenarioPlaceholderContext('my_random_type');
         $subject->setApiEmulator($this->stubEmulatorClientWithBaseUrl('http://my-emulator.url.test:9000'));

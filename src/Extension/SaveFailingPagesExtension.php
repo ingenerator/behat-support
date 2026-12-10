@@ -19,7 +19,7 @@ use function str_replace;
 
 class SaveFailingPagesExtension implements Extension
 {
-    public function configure(ArrayNodeDefinition $builder)
+    public function configure(ArrayNodeDefinition $builder): void
     {
         $builder
             ->children()
@@ -33,12 +33,12 @@ class SaveFailingPagesExtension implements Extension
         return 'save_failing_pages';
     }
 
-    public function initialize(ExtensionManager $extensionManager)
+    public function initialize(ExtensionManager $extensionManager): void
     {
         // no-op
     }
 
-    public function load(ContainerBuilder $container, array $config)
+    public function load(ContainerBuilder $container, array $config): void
     {
         $base_path = $container->getParameter('paths.base');
         $config['output_path'] = str_replace('%paths.base%', $base_path, $config['output_path']);
@@ -60,7 +60,7 @@ class SaveFailingPagesExtension implements Extension
         $container->setDefinition('save_failing_pages.listener', $definition);
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // no-op
     }

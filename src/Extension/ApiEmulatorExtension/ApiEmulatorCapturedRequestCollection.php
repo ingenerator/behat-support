@@ -74,7 +74,7 @@ class ApiEmulatorCapturedRequestCollection implements Countable
      */
     public function filterByUri(string $uri): ApiEmulatorCapturedRequestCollection
     {
-        return $this->filter(fn (ApiEmulatorCapturedRequest $rq) => $rq->uri === $uri);
+        return $this->filter(fn (ApiEmulatorCapturedRequest $rq): bool => $rq->uri === $uri);
     }
 
     /**
@@ -83,7 +83,7 @@ class ApiEmulatorCapturedRequestCollection implements Countable
     public function filterByUriAndMethod(string $uri, string $method): ApiEmulatorCapturedRequestCollection
     {
         return $this->filter(
-            fn (ApiEmulatorCapturedRequest $rq) => ($rq->uri === $uri) && ($rq->method === $method)
+            fn (ApiEmulatorCapturedRequest $rq): bool => ($rq->uri === $uri) && ($rq->method === $method)
         );
     }
 
@@ -123,7 +123,7 @@ class ApiEmulatorCapturedRequestCollection implements Countable
     {
         return implode(
             "\n",
-            array_map(fn (ApiEmulatorCapturedRequest $r) => ' - '.$r->method.' '.$r->uri, $this->requests)
+            array_map(fn (ApiEmulatorCapturedRequest $r): string => ' - '.$r->method.' '.$r->uri, $this->requests)
         );
     }
 }

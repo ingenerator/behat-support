@@ -11,6 +11,8 @@ return RectorConfig::configure()
     ])
     ->withRootFiles()
     ->withPhpSets()
+    ->withPreparedSets(typeDeclarations: true)
+    ->withAttributesSets(behat: true)
     ->withImportNames(
         removeUnusedImports: true
     );

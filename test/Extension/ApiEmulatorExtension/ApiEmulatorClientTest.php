@@ -25,12 +25,12 @@ class ApiEmulatorClientTest extends TestCase
 
     private HttpClientInterface $http_client;
 
-    public function testItIsInitialisable()
+    public function testItIsInitialisable(): void
     {
         $this->assertInstanceOf(ApiEmulatorClient::class, $this->newSubject());
     }
 
-    public function testItCanDeleteState()
+    public function testItCanDeleteState(): void
     {
         $this->http_client = new SpyingMockHttpClient(new MockResponse('State purged', ['http_code' => 204]));
         $this->newSubject()->deleteState();
@@ -43,7 +43,7 @@ class ApiEmulatorClientTest extends TestCase
 
     #[TestWith([404, 'HTTP 404'])]
     #[TestWith([202, 'HTTP 202'])]
-    public function testDeleteStateThrowsOnUnexpectedResponse($http_code, $expect_msg)
+    public function testDeleteStateThrowsOnUnexpectedResponse($http_code, $expect_msg): void
     {
         $this->http_client = new MockHttpClient(new MockResponse('Hmmm', ['http_code' => $http_code]));
         $subject = $this->newSubject();
@@ -52,7 +52,7 @@ class ApiEmulatorClientTest extends TestCase
         $subject->deleteState();
     }
 
-    public static function provider_ensure_healthy()
+    public static function provider_ensure_healthy(): array
     {
         return [
             'ok, 200' => [
@@ -71,10 +71,10 @@ class ApiEmulatorClientTest extends TestCase
     }
 
     #[DataProvider('provider_ensure_healthy')]
-    public function testItCanEnsureHealthy($response, $expect_thrown)
+    public function testItCanEnsureHealthy(MockResponse|TransportException $response, bool|string $expect_thrown): void
     {
         $this->http_client = new SpyingMockHttpClient(
-            fn () => $response instanceof Throwable ? throw $response : $response
+            fn (): MockResponse => $response instanceof Throwable ? throw $response : $response
         );
 
         $subject = $this->newSubject();
@@ -93,7 +93,7 @@ class ApiEmulatorClientTest extends TestCase
         );
     }
 
-    public static function provider_list_requests()
+    public static function provider_list_requests(): array
     {
         return [
             'no requests' => [
@@ -171,7 +171,7 @@ class ApiEmulatorClientTest extends TestCase
     public function testItCanFetchListOfAllRequests(
         string $response_body,
         ApiEmulatorCapturedRequestCollection $expect,
-    ) {
+    ): void {
         $this->http_client = new SpyingMockHttpClient(new MockResponse($response_body, ['http_code' => 200]));
         $requests = $this->newSubject()->listRequests();
         $this->http_client->assertExactlyOneRequest(
@@ -184,7 +184,7 @@ class ApiEmulatorClientTest extends TestCase
 
     #[TestWith(['any/old/path'])]
     #[TestWith(['/any/old/path'])]
-    public function testItCanPopulateHandlerDataRepository($path)
+    public function testItCanPopulateHandlerDataRepository($path): void
     {
         $this->http_client = new SpyingMockHttpClient(new MockResponse('Stored handler data', ['http_code' => 200]));
         $this->newSubject()->populateRepository($path, ['some' => ['json' => true]]);
@@ -224,7 +224,7 @@ class SpyingMockHttpClient extends MockHttpClient
         return parent::request($method, $url, $options);
     }
 
-    public function assertExactlyOneRequest(string $method, string $url, array $options)
+    public function assertExactlyOneRequest(string $method, string $url, array $options): void
     {
         Assert::assertSame([get_defined_vars()], $this->requests);
     }

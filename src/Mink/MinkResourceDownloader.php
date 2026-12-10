@@ -58,10 +58,7 @@ class MinkResourceDownloader
         })(RESOURCE_URL)
 JS;
 
-    /**
-     * @return static
-     */
-    public static function forSession(Session $session)
+    public static function forSession(Session $session): static
     {
         return new static($session);
     }
@@ -75,7 +72,7 @@ JS;
      * @param string $local_path The local file path to save the download to
      * @param int    $timeout_ms
      */
-    public function download($url, $local_path, $timeout_ms = 2000)
+    public function download($url, $local_path, $timeout_ms = 2000): void
     {
         $handle = uniqid('_dl_handle');
         $script = strtr(

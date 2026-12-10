@@ -54,7 +54,7 @@ class ApiEmulatorClient
         $body = json_decode($response->getContent(), associative: true, flags: JSON_THROW_ON_ERROR);
 
         return new ApiEmulatorCapturedRequestCollection(
-            ...array_map(fn ($r) => new ApiEmulatorCapturedRequest(...$r), $body)
+            ...array_map(fn ($r): ApiEmulatorCapturedRequest => new ApiEmulatorCapturedRequest(...$r), $body)
         );
     }
 

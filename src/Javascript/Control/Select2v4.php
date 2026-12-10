@@ -70,17 +70,15 @@ class Select2v4
      *   $control = Select2v4::fromLabel($session, 'Choose Country');
      *
      * @param string           $label
-     *
-     * @return static
      */
-    public static function fromLabel(Session $session, $label, ?NodeElement $container = null)
+    public static function fromLabel(Session $session, $label, ?NodeElement $container = null): static
     {
         $select = new WebAssert($session)->fieldExists($label, $container);
 
         return new static($session, $select);
     }
 
-    public function assertOnlyHasUnderlyingOptionsMatching(array $captions)
+    public function assertOnlyHasUnderlyingOptionsMatching(array $captions): void
     {
         $found = [];
         $options = $this->listCurrentUnderlyingOptions();
@@ -114,10 +112,10 @@ class Select2v4
      *
      * @param string $result_caption
      */
-    public function chooseResult($result_caption)
+    public function chooseResult($result_caption): void
     {
         Spin::fn(
-            function () use ($result_caption) {
+            function () use ($result_caption): void {
                 $choices = $this->listSearchSuggestions();
                 if (!isset($choices[$result_caption])) {
                     throw new ExpectationException(
@@ -139,7 +137,7 @@ class Select2v4
      *
      * @return string[]
      */
-    public function getRenderedSelections()
+    public function getRenderedSelections(): array
     {
         return array_keys($this->listRenderedSelections($this->getComboBox()));
     }
@@ -149,7 +147,7 @@ class Select2v4
      *
      * @return string[]
      */
-    public function getRenderedSuggestions()
+    public function getRenderedSuggestions(): array
     {
         return array_keys($this->listSearchSuggestions());
     }
@@ -157,7 +155,7 @@ class Select2v4
     /**
      * @return string[] as key => value
      */
-    public function getSelectedOptions()
+    public function getSelectedOptions(): array
     {
         $results = [];
         foreach ($this->select->findAll('css', 'option') as $option) {
@@ -173,7 +171,7 @@ class Select2v4
     /**
      * @return string[] as key => value
      */
-    public function listCurrentUnderlyingOptions()
+    public function listCurrentUnderlyingOptions(): array
     {
         $results = [];
         foreach ($this->select->findAll('css', 'option') as $option) {
@@ -189,7 +187,7 @@ class Select2v4
      *
      * @param string $caption
      */
-    public function removeSelection($caption)
+    public function removeSelection($caption): void
     {
         $combo = $this->getComboBox();
         if (!$combo->hasClass('select2-selection--multiple')) {
@@ -211,7 +209,7 @@ class Select2v4
     /**
      * @param string $term
      */
-    public function selectOnlyChoiceMatching($term)
+    public function selectOnlyChoiceMatching($term): void
     {
         $this->typeSearchTerm($term);
         $this->waitForSuggestions();
@@ -234,7 +232,7 @@ class Select2v4
      * @param string $term   partial search query
      * @param string $result text of the result to choose
      */
-    public function typeAndChoose($term, $result)
+    public function typeAndChoose($term, $result): void
     {
         $this->typeSearchTerm($term);
         $this->chooseResult($result);
@@ -245,7 +243,7 @@ class Select2v4
      *
      * @param string $term
      */
-    public function typeSearchTerm($term)
+    public function typeSearchTerm($term): void
     {
         $this->openSelect2();
         $driver = $this->session->getDriver();
@@ -260,10 +258,10 @@ class Select2v4
     /**
      * Wait for the control to finish loading suggestions after a search.
      */
-    public function waitForSuggestions()
+    public function waitForSuggestions(): void
     {
         Spin::fn(
-            function () {
+            function (): void {
                 $this->assert->elementNotExists('css', '.select2-results__option.loading-results');
 
                 // @todo: this is a workaround for https://github.com/select2/select2/issues/4355 which is fixed in v4.0.6
@@ -292,7 +290,7 @@ class Select2v4
     /**
      * @return NodeElement[]
      */
-    protected function listRenderedSelections(NodeElement $combo)
+    protected function listRenderedSelections(NodeElement $combo): array
     {
         if ($combo->hasClass('select2-selection--single')) {
             $choices = [$this->assert->elementExists('css', '.select2-selection__rendered', $combo)];
@@ -314,7 +312,7 @@ class Select2v4
     /**
      * @return NodeElement[]
      */
-    protected function listSearchSuggestions()
+    protected function listSearchSuggestions(): array
     {
         $select_id = $this->select->getAttribute('id');
         $results_id = 'select2-'.$select_id.'-results';
