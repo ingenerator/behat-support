@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class ApiEmulatorCapturedRequestCollectionTest extends TestCase
 {
-    public static function provider_assert_empty()
+    public static function provider_assert_empty(): array
     {
         return [
             'is empty' => [
@@ -35,11 +35,11 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
     public function testItCanAssertThatItIsEmpty(
         ApiEmulatorCapturedRequestCollection $subject,
         false|string $expect_exception,
-    ) {
+    ): void {
         $this->testAssertionMethod(fn () => $subject->assertEmpty(), $expect_exception);
     }
 
-    public static function provider_assert_single_request()
+    public static function provider_assert_single_request(): array
     {
         return [
             'no requests' => [
@@ -127,14 +127,14 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
         ApiEmulatorCapturedRequestCollection $subject,
         string $search_uri,
         false|string $expect_exception,
-    ) {
+    ): void {
         $this->testAssertionMethod(
-            fn () => $subject->assertSingleRequestTo('GET', $search_uri),
+            fn (): ApiEmulatorCapturedRequest => $subject->assertSingleRequestTo('GET', $search_uri),
             $expect_exception
         );
     }
 
-    public function testAssertSingleReturnsTheMatchedRequest()
+    public function testAssertSingleReturnsTheMatchedRequest(): void
     {
         $request = ApiEmulatorCapturedRequest::stubWith(method: 'POST', uri: 'http://emulator:90/something?here');
         $subject = new ApiEmulatorCapturedRequestCollection(
@@ -149,7 +149,7 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
         );
     }
 
-    public static function provider_filter_by_url()
+    public static function provider_filter_by_url(): array
     {
         $match_rq_1 = ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/some?url=here');
         $match_rq_2 = ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/some?url=here');
@@ -212,7 +212,7 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
         string $uri,
         ?string $method,
         ApiEmulatorCapturedRequestCollection $expect,
-    ) {
+    ): void {
         $original = clone $subject;
         if ($method === null) {
             $filtered = $subject->filterByUri($uri);
@@ -224,7 +224,7 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
         $this->assertEquals($original, $subject, 'Filtering does not modify source collection');
     }
 
-    public function testCanFilterByArbitraryCallback()
+    public function testCanFilterByArbitraryCallback(): void
     {
         $rq1 = ApiEmulatorCapturedRequest::stubWith(headers: ['content-type' => ['application/json']]);
         $rq2 = ApiEmulatorCapturedRequest::stubWith(headers: ['content-type' => ['application/json']]);
@@ -236,7 +236,7 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
         $original = clone $subject;
 
         $filtered = $subject->filter(
-            fn (ApiEmulatorCapturedRequest $rq) => ['application/json'] === ($rq->headers['content-type'] ?? null)
+            fn (ApiEmulatorCapturedRequest $rq): bool => ['application/json'] === ($rq->headers['content-type'] ?? null)
         );
         $this->assertEquals(
             new ApiEmulatorCapturedRequestCollection($rq1, $rq2),
@@ -246,7 +246,7 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
         $this->assertEquals($original, $subject, 'Filtering does not modify source collection');
     }
 
-    public static function provider_count()
+    public static function provider_count(): array
     {
         return [
             'empty' => [
@@ -269,12 +269,12 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
     }
 
     #[DataProvider('provider_count')]
-    public function testItProvidesCountOfRequests(ApiEmulatorCapturedRequestCollection $subject, int $expect)
+    public function testItProvidesCountOfRequests(ApiEmulatorCapturedRequestCollection $subject, int $expect): void
     {
         $this->assertSame($expect, count($subject), 'Countable natively');
     }
 
-    public function testItsRequestListCannotBeModified()
+    public function testItsRequestListCannotBeModified(): void
     {
         $subject = new ApiEmulatorCapturedRequestCollection();
         $this->expectException(Error::class);
@@ -282,7 +282,7 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
         $subject->requests[] = ApiEmulatorCapturedRequest::stubWith();
     }
 
-    public static function provider_nth_request()
+    public static function provider_nth_request(): array
     {
         $rq1 = ApiEmulatorCapturedRequest::stubWith();
         $rq2 = ApiEmulatorCapturedRequest::stubWith();
@@ -303,12 +303,12 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
     }
 
     #[DataProvider('provider_nth_request')]
-    public function testItCanProvideNthRequest(ApiEmulatorCapturedRequestCollection $subject, int $n, $expect)
+    public function testItCanProvideNthRequest(ApiEmulatorCapturedRequestCollection $subject, int $n, ApiEmulatorCapturedRequest $expect): void
     {
         $this->assertSame($expect, $subject->nthRequest($n));
     }
 
-    public function testItThrowsForNthRequestThatDoesNotExist()
+    public function testItThrowsForNthRequestThatDoesNotExist(): void
     {
         $subject = new ApiEmulatorCapturedRequestCollection(
             ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/a-get'),
