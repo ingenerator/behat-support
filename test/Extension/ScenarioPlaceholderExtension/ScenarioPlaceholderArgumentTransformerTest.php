@@ -21,12 +21,12 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
 {
     private ScenarioPlaceholderManager $manager;
 
-    public function testItIsInitialisable()
+    public function testItIsInitialisable(): void
     {
         $this->assertInstanceOf(ScenarioPlaceholderArgumentTransformer::class, $this->newSubject());
     }
 
-    public static function provider_expected_type_support()
+    public static function provider_expected_type_support(): array
     {
         return [
             'string' => ['foo', true],
@@ -37,7 +37,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     }
 
     #[DataProvider('provider_expected_type_support')]
-    public function testItSupportsExpectedArgumentTypes($argumentValue, $expect)
+    public function testItSupportsExpectedArgumentTypes($argumentValue, bool $expect): void
     {
         $subject = $this->newSubject();
         $this->assertSame(
@@ -53,13 +53,13 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     #[TestWith(['{{reverse:Bill}}', 'lliB'])]
     #[TestWith(['John and {{reverse:Bill}}', 'John and lliB'])]
     #[TestWith(['John, {{reverse:Bill}}, and Peter', 'John, lliB, and Peter'])]
-    public function testItCanTransformSimpleStringsUsingTheManager($argumentValue, $expect)
+    public function testItCanTransformSimpleStringsUsingTheManager($argumentValue, $expect): void
     {
         $subject = $this->newSubject();
         $this->assertSame($expect, $subject->transformArgument($this->stubDefinitionCall(), 0, $argumentValue));
     }
 
-    public static function provider_parse_tables()
+    public static function provider_parse_tables(): array
     {
         return [
             'one cell' => [
@@ -90,7 +90,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     }
 
     #[DataProvider('provider_parse_tables')]
-    public function testItCanTransformTablesUsingTheManager(TableNode $argument, TableNode $expect)
+    public function testItCanTransformTablesUsingTheManager(TableNode $argument, TableNode $expect): void
     {
         $subject = $this->newSubject();
         $transformed = $subject->transformArgument($this->stubDefinitionCall(), 0, $argument);
@@ -98,7 +98,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
         $this->assertNotSame($transformed, $argument, 'Returns a new instance with modified values');
     }
 
-    public static function provider_parse_pystrings()
+    public static function provider_parse_pystrings(): array
     {
         return [
             'one replacement' => [
@@ -113,7 +113,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     }
 
     #[DataProvider('provider_parse_pystrings')]
-    public function testItCanTransformPystringsUsingTheManager(PyStringNode $argument, PyStringNode $expect)
+    public function testItCanTransformPystringsUsingTheManager(PyStringNode $argument, PyStringNode $expect): void
     {
         $subject = $this->newSubject();
         $transformed = $subject->transformArgument($this->stubDefinitionCall(), 0, $argument);
@@ -121,7 +121,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
         $this->assertNotSame($transformed, $argument, 'Returns a new instance with modified values');
     }
 
-    public static function provider_unchanged()
+    public static function provider_unchanged(): array
     {
         return [
             [new PyStringNode(['nothing', 'to change', 'here'], 203)],
@@ -130,12 +130,12 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     }
 
     #[DataProvider('provider_unchanged')]
-    public function testItReturnsOriginalInstancesIfTableOrPystringUnchanged(PyStringNode|TableNode $input)
+    public function testItReturnsOriginalInstancesIfTableOrPystringUnchanged(PyStringNode|TableNode $input): void
     {
         $this->assertSame($input, $this->newSubject()->transformArgument($this->stubDefinitionCall(), 0, $input));
     }
 
-    public function testItThrowsIfCalledWithUnexpectedArgType()
+    public function testItThrowsIfCalledWithUnexpectedArgType(): void
     {
         $subject = $this->newSubject();
         $definitionCall = $this->stubDefinitionCall();

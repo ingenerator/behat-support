@@ -12,12 +12,12 @@ class ScenarioPlaceholderContextInitialiserTest extends TestCase
 {
     private ScenarioPlaceholderManager $manager;
 
-    public function testItIsInitialisable()
+    public function testItIsInitialisable(): void
     {
         $this->assertInstanceOf(ScenarioPlaceholderContextInitializer::class, $this->newSubject());
     }
 
-    public function testItDoesNothingWithArbitraryContexts()
+    public function testItDoesNothingWithArbitraryContexts(): void
     {
         $this->newSubject()->initializeContext(
             new class implements Context {
@@ -26,7 +26,7 @@ class ScenarioPlaceholderContextInitialiserTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testItAssignsPlaceholderManagerToContextsThatWantIt()
+    public function testItAssignsPlaceholderManagerToContextsThatWantIt(): void
     {
         $context = new readonly class implements Context, ScenarioPlaceholderAwareContext {
             public ScenarioPlaceholderManager $manager;

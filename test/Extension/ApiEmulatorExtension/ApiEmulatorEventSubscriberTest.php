@@ -24,12 +24,12 @@ class ApiEmulatorEventSubscriberTest extends TestCase
 
     private int $healthcheck_retry_interval_ms = 300;
 
-    public function testItIsInitialisable()
+    public function testItIsInitialisable(): void
     {
         $this->assertInstanceOf(ApiEmulatorEventSubscriber::class, $this->newSubject());
     }
 
-    public function testItDeletesAllEmulatorStateBeforeEachScenario()
+    public function testItDeletesAllEmulatorStateBeforeEachScenario(): void
     {
         $this->emulator_client = new class extends ApiEmulatorClient {
             public int $deleted = 0;
@@ -49,7 +49,7 @@ class ApiEmulatorEventSubscriberTest extends TestCase
         $this->assertSame(1, $this->emulator_client->deleted, 'Should have deleted state');
     }
 
-    public static function provider_wait_ready_happy_cases()
+    public static function provider_wait_ready_happy_cases(): array
     {
         return [
             'already healthy' => [
@@ -80,7 +80,7 @@ class ApiEmulatorEventSubscriberTest extends TestCase
         array $healtcheck_fails,
         int $expect_checks,
         array $expect_sleeps,
-    ) {
+    ): void {
         $this->healthcheck_retry_interval_ms = 250;
         $this->clock = StoppedMockClock::atNow();
 
@@ -116,7 +116,7 @@ class ApiEmulatorEventSubscriberTest extends TestCase
         }
     }
 
-    public static function provider_healthcheck_timeout()
+    public static function provider_healthcheck_timeout(): array
     {
         return [
             '3 seconds' => [
@@ -141,7 +141,7 @@ class ApiEmulatorEventSubscriberTest extends TestCase
     public function testItThrowsIfEmulatorIsNotHealthyWithinTimeoutAtTheStartOfTheSuite(
         int $timeout_seconds,
         string $expect_message,
-    ) {
+    ): void {
         $this->healthcheck_timeout_seconds = $timeout_seconds;
         $this->healthcheck_retry_interval_ms = 500;
         $this->clock = StoppedMockClock::atNow();

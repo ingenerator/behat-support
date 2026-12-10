@@ -22,21 +22,21 @@ use function microtime;
  */
 class SpinTest extends TestCase
 {
-    public function testItReturnsInstanceFromStaticConstructor()
+    public function testItReturnsInstanceFromStaticConstructor(): void
     {
         $this->assertInstanceOf(
             Spin::class,
-            Spin::fn(function () { })
+            Spin::fn(function (): void { })
         );
     }
 
-    public function testItReturnsResultOfSuccessfulAssertionWithoutRetry()
+    public function testItReturnsResultOfSuccessfulAssertionWithoutRetry(): void
     {
         $ran_count = 0;
         $this->assertSame(
             5,
             Spin::fn(
-                function () use (&$ran_count) {
+                function () use (&$ran_count): int {
                     ++$ran_count;
 
                     return 5;
@@ -47,13 +47,13 @@ class SpinTest extends TestCase
         $this->assertSame(1, $ran_count, 'Should run once');
     }
 
-    public function testItReturnsFinalResultIfAssertionFailsThenSucceeds()
+    public function testItReturnsFinalResultIfAssertionFailsThenSucceeds(): void
     {
         $ran_count = 0;
         $this->assertSame(
             3,
             Spin::fn(
-                function () use (&$ran_count) {
+                function () use (&$ran_count): int {
                     ++$ran_count;
                     if ($ran_count === 3) {
                         return $ran_count;
@@ -66,13 +66,13 @@ class SpinTest extends TestCase
         );
     }
 
-    public function testItBubblesExceptionAfterFinalRetry()
+    public function testItBubblesExceptionAfterFinalRetry(): void
     {
         $ran_count = 0;
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Failed attempt 4');
         Spin::fn(
-            function () use (&$ran_count) {
+            function () use (&$ran_count): void {
                 ++$ran_count;
                 throw new \RuntimeException('Failed attempt '.$ran_count);
             }
@@ -81,18 +81,18 @@ class SpinTest extends TestCase
             ->forAttempts(4);
     }
 
-    public function testItDoesNotDelayAfterSuccessfulAssertion()
+    public function testItDoesNotDelayAfterSuccessfulAssertion(): void
     {
-        $spin = Spin::fn(fn () => 'ok')->setDelayMs(200);
+        $spin = Spin::fn(fn (): string => 'ok')->setDelayMs(200);
         $this->assertRetryExecutionTimeBetweenMs($spin, 3, 0, 5);
     }
 
-    public function testItHasDefaultDelayBetweenRetriesIfNotCustomised()
+    public function testItHasDefaultDelayBetweenRetriesIfNotCustomised(): void
     {
         Spin::$default_delay_ms = 10;
         $ran_count = 0;
         $spin = Spin::fn(
-            function () use (&$ran_count) {
+            function () use (&$ran_count): void {
                 ++$ran_count;
                 if ($ran_count <= 2) {
                     throw new \RuntimeException('fail');
@@ -103,12 +103,12 @@ class SpinTest extends TestCase
         $this->assertRetryExecutionTimeBetweenMs($spin, 3, 20, 30);
     }
 
-    public function testItUsesCustomDelayBetweenRetriesIfSet()
+    public function testItUsesCustomDelayBetweenRetriesIfSet(): void
     {
         Spin::$default_delay_ms = 300;
         $ran_count = 0;
         $spin = Spin::fn(
-            function () use (&$ran_count) {
+            function () use (&$ran_count): void {
                 ++$ran_count;
                 if ($ran_count <= 2) {
                     throw new \RuntimeException('fail');
@@ -119,12 +119,12 @@ class SpinTest extends TestCase
         $this->assertRetryExecutionTimeBetweenMs($spin, 3, 10, 15);
     }
 
-    public function testItCanRunForNumberOfSecondsInsteadOfNumberOfRetries()
+    public function testItCanRunForNumberOfSecondsInsteadOfNumberOfRetries(): void
     {
         $ran_count = 0;
         try {
             Spin::fn(
-                function () use (&$ran_count) {
+                function () use (&$ran_count): void {
                     ++$ran_count;
                     throw new \RuntimeException('Attempt '.$ran_count);
                 }
@@ -139,13 +139,13 @@ class SpinTest extends TestCase
         $this->assertGreaterThanOrEqual(4, $ran_count, 'Should fit at least 4 runs in 1 second');
     }
 
-    public function testItBubblesUnsupportedDriverActionImmediately()
+    public function testItBubblesUnsupportedDriverActionImmediately(): void
     {
         $ran_count = 0;
         $this->expectException(UnsupportedDriverActionException::class);
         $this->expectExceptionMessage('Attempt 1');
         Spin::fn(
-            function () use (&$ran_count) {
+            function () use (&$ran_count): void {
                 ++$ran_count;
                 throw new UnsupportedDriverActionException('Attempt '.$ran_count);
             }
@@ -154,7 +154,7 @@ class SpinTest extends TestCase
             ->forAttempts(3);
     }
 
-    public static function provider_custom_exception_filter()
+    public static function provider_custom_exception_filter(): array
     {
         return [
             [
@@ -201,7 +201,7 @@ class SpinTest extends TestCase
     }
 
     #[DataProvider('provider_custom_exception_filter')]
-    public function testItSupportsCustomExceptionFilter(array $setup, ?string $expect_throw)
+    public function testItSupportsCustomExceptionFilter(array $setup, ?string $expect_throw): void
     {
         $callableResults = $setup['callableResults'];
         $spin = Spin::fn(
@@ -218,7 +218,7 @@ class SpinTest extends TestCase
             }
         )
             ->setDelayMs(0)
-            ->setExceptionFilter(fn (Throwable $e) => in_array($e->getMessage(), $setup['retry']));
+            ->setExceptionFilter(fn (Throwable $e): bool => in_array($e->getMessage(), $setup['retry']));
 
         try {
             $result = $spin->forAttempts($setup['forAttempts']);
