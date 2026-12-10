@@ -25,7 +25,7 @@ class KohanaDependenciesInitialiser implements ContextInitializer
         $this->dependencies = $dependencies;
     }
 
-    public function initializeContext(Context $context)
+    public function initializeContext(Context $context): void
     {
         if ($context instanceof DependenciesAwareContext) {
             $context->setDependencies($this->dependencies);

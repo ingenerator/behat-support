@@ -92,7 +92,7 @@ class BehatDbMaintainer implements EventSubscriberInterface
      * Clears out all state ready for a new scenario.
      * Also clears the entity manager to free up memory and ensure clean state there too.
      */
-    public function resetTestDb()
+    public function resetTestDb(): void
     {
         $this->behat_db = $this->test_data = null;
         $this->getEntityManager()->clear();

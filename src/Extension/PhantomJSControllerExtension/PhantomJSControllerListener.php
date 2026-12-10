@@ -64,7 +64,7 @@ class PhantomJSControllerListener implements EventSubscriberInterface
     /**
      * Logs any warnings or errors produced by phantomjs to the console.
      */
-    public function afterStepCaptureOutput(AfterStepTested $event)
+    public function afterStepCaptureOutput(AfterStepTested $event): void
     {
         if (!$this->phantom_process) {
             return;
@@ -88,7 +88,7 @@ class PhantomJSControllerListener implements EventSubscriberInterface
     /**
      * Stops the mink session before phantomjs is terminated to avoid shutdown errors.
      */
-    public function afterSuiteStopSession()
+    public function afterSuiteStopSession(): void
     {
         if (!$this->phantom_process) {
             return;
@@ -101,7 +101,7 @@ class PhantomJSControllerListener implements EventSubscriberInterface
     /**
      * Hook fired before every scenario that starts (or checks status of) phantomjs when first required.
      */
-    public function beforeScenario(BeforeScenarioTested $event)
+    public function beforeScenario(BeforeScenarioTested $event): void
     {
         if (!$event->getScenario()->hasTag('javascript')) {
             return;
@@ -113,16 +113,14 @@ class PhantomJSControllerListener implements EventSubscriberInterface
             }
         } else {
             $this->phantom_process = $this->startPhantom();
-            register_shutdown_function(function () { $this->terminatePhantom(); });
+            register_shutdown_function(function (): void { $this->terminatePhantom(); });
         }
     }
 
     /**
      * Triggered before the first @javascript scenario.
-     *
-     * @return Process
      */
-    protected function startPhantom()
+    protected function startPhantom(): Process
     {
         $cmd = 'exec phantomjs --webdriver='.$this->options['webdriver-port'];
         foreach (['ignore-ssl-errors', 'load-images'] as $bool_option) {

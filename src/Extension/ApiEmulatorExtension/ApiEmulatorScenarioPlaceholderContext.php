@@ -25,7 +25,7 @@ class ApiEmulatorScenarioPlaceholderContext implements Context, ScenarioPlacehol
     {
         $manager->registerCallback(
             $this->placeholder_type_name,
-            fn ($arg) => match ($arg) {
+            fn ($arg): string => match ($arg) {
                 'base_url' => $this->emulator->base_url,
                 'base_ping_url' => $this->emulator->base_url.'/ping-200',
                 default => throw new UndefinedScenarioPlaceholderException(

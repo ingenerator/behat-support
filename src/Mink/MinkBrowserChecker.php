@@ -56,7 +56,7 @@ class MinkBrowserChecker
     /**
      * Guard against drivers which don't support JS.
      */
-    public static function requireJavascript(Session $session)
+    public static function requireJavascript(Session $session): void
     {
         // guard against drivers which don't support JS
         $driver = $session->getDriver();

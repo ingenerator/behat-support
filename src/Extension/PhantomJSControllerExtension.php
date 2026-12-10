@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Reference;
 
 class PhantomJSControllerExtension implements Extension
 {
-    public function configure(ArrayNodeDefinition $builder)
+    public function configure(ArrayNodeDefinition $builder): void
     {
         $builder
             ->children()
@@ -43,12 +43,12 @@ class PhantomJSControllerExtension implements Extension
         return 'phantom_js';
     }
 
-    public function initialize(ExtensionManager $extensionManager)
+    public function initialize(ExtensionManager $extensionManager): void
     {
         // no-op
     }
 
-    public function load(ContainerBuilder $container, array $config)
+    public function load(ContainerBuilder $container, array $config): void
     {
         $this->loadListener($container, $config);
     }
@@ -67,7 +67,7 @@ class PhantomJSControllerExtension implements Extension
         $container->setDefinition('phantom_js_controller.listener', $definition);
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // no-op
     }

@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Reference;
 
 class ResizeBrowserWindowExtension implements Extension
 {
-    public function configure(ArrayNodeDefinition $builder)
+    public function configure(ArrayNodeDefinition $builder): void
     {
         $builder
             ->children()
@@ -34,12 +34,12 @@ class ResizeBrowserWindowExtension implements Extension
         return 'browser_window';
     }
 
-    public function initialize(ExtensionManager $extensionManager)
+    public function initialize(ExtensionManager $extensionManager): void
     {
         // no-op
     }
 
-    public function load(ContainerBuilder $container, array $config)
+    public function load(ContainerBuilder $container, array $config): void
     {
         $this->loadListener($container, $config);
     }
@@ -57,7 +57,7 @@ class ResizeBrowserWindowExtension implements Extension
         $container->setDefinition('resize_browser_window.listener', $definition);
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // no-op
     }

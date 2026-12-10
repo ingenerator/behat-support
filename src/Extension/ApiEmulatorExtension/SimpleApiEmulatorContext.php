@@ -2,9 +2,9 @@
 
 namespace Ingenerator\BehatSupport\Extension\ApiEmulatorExtension;
 
-use Behat\Step\Then;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\PyStringNode;
+use Behat\Step\Then;
 use Ingenerator\PHPUtils\StringEncoding\JSON;
 use SebastianBergmann\Diff\Differ;
 use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;

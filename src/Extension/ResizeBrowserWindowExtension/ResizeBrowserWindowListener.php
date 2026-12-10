@@ -44,7 +44,7 @@ class ResizeBrowserWindowListener implements EventSubscriberInterface
     /**
      * Hook fired before every scenario that starts (or checks status of) phantomjs when first required.
      */
-    public function beforeScenario(BeforeScenarioTested $event)
+    public function beforeScenario(BeforeScenarioTested $event): void
     {
         if (!$event->getScenario()->hasTag('javascript')) {
             return;
