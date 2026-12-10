@@ -83,7 +83,7 @@ class SpinTest extends TestCase
 
     public function testItDoesNotDelayAfterSuccessfulAssertion()
     {
-        $spin = Spin::fn(function () { return 'ok'; })->setDelayMs(200);
+        $spin = Spin::fn(fn () => 'ok')->setDelayMs(200);
         $this->assertRetryExecutionTimeBetweenMs($spin, 3, 0, 5);
     }
 
@@ -133,7 +133,7 @@ class SpinTest extends TestCase
                 ->forSeconds(1);
 
             $this->fail('Should be failing assertion');
-        } catch (\RuntimeException $e) { // no action
+        } catch (\RuntimeException) { // no action
         }
         $this->assertLessThanOrEqual(5, $ran_count, 'Max 5 runs in 1 second');
         $this->assertGreaterThanOrEqual(4, $ran_count, 'Should fit at least 4 runs in 1 second');

@@ -22,7 +22,6 @@ use function basename;
 use function date;
 use function dirname;
 use function file_put_contents;
-use function get_class;
 use function is_dir;
 use function mkdir;
 use function sprintf;
@@ -98,7 +97,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
             $this->output->writeln($messages);
         } catch (Exception $e) {
             $this->output->writeln('<error>Could not capture failure page for '.basename($file).'</error>');
-            $this->output->writeln('<error>'.get_class($e).': '.$e->getMessage().'</error>');
+            $this->output->writeln('<error>'.$e::class.': '.$e->getMessage().'</error>');
             $this->output->writeln('<error>'.$e->getTraceAsString().'</error>');
         }
     }
@@ -161,7 +160,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
     {
         try {
             return $session->getScreenshot();
-        } catch (UnsupportedDriverActionException $e) {
+        } catch (UnsupportedDriverActionException) {
             // Oh well
             return false;
         }

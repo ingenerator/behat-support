@@ -66,7 +66,7 @@ JS;
         return new static($session);
     }
 
-    protected function __construct(private Session $mink)
+    protected function __construct(private readonly Session $mink)
     {
     }
 

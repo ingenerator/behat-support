@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Reference;
 
 class ScenarioPlaceholderExtension implements Extension
 {
-    private const MANAGER_SERVICE_ID = 'scenario_placeholder.manager';
+    private const string MANAGER_SERVICE_ID = 'scenario_placeholder.manager';
 
     public function configure(ArrayNodeDefinition $builder)
     {

@@ -28,8 +28,8 @@ class ApiEmulatorAwareContextInitialiserTest extends TestCase
 
     public function testItAssignsPlaceholderManagerToContextsThatWantIt()
     {
-        $context = new class implements Context, ApiEmulatorAwareContext {
-            public readonly ApiEmulatorClient $client;
+        $context = new readonly class implements Context, ApiEmulatorAwareContext {
+            public ApiEmulatorClient $client;
 
             public function setApiEmulator(ApiEmulatorClient $client): void
             {

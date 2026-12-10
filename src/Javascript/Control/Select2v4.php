@@ -75,7 +75,7 @@ class Select2v4
      */
     public static function fromLabel(Session $session, $label, ?NodeElement $container = null)
     {
-        $select = (new WebAssert($session))->fieldExists($label, $container);
+        $select = new WebAssert($session)->fieldExists($label, $container);
 
         return new static($session, $select);
     }
@@ -250,9 +250,7 @@ class Select2v4
         $this->openSelect2();
         $driver = $this->session->getDriver();
         $active_input = Spin::fn(
-            function () use ($driver) {
-                return $driver->evaluateScript('return document.activeElement.attributes["aria-controls"].value');
-            }
+            fn () => $driver->evaluateScript('return document.activeElement.attributes["aria-controls"].value')
         )
             ->setDelayMs(5)
             ->forAttempts(10);

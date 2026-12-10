@@ -6,6 +6,7 @@
 
 namespace Ingenerator\BehatSupport\Assertion;
 
+use Behat\Mink\Exception\UnsupportedDriverActionException;
 use Exception;
 
 use function call_user_func;
@@ -97,7 +98,7 @@ class Spin
      *
      * @param callable $should_retry
      *
-     * @throws \Behat\Mink\Exception\UnsupportedDriverActionException
+     * @throws UnsupportedDriverActionException
      * @throws Exception
      */
     protected function retryAssertionWhile($should_retry)
@@ -121,7 +122,7 @@ class Spin
 
     protected function shouldRetryException(Exception $e): bool
     {
-        if ($e instanceof \Behat\Mink\Exception\UnsupportedDriverActionException) {
+        if ($e instanceof UnsupportedDriverActionException) {
             return false;
         }
 
@@ -142,9 +143,7 @@ class Spin
         $end_by = microtime(true) + $seconds;
 
         return $this->retryAssertionWhile(
-            function () use ($end_by) {
-                return microtime(true) < $end_by;
-            }
+            fn () => microtime(true) < $end_by
         );
     }
 

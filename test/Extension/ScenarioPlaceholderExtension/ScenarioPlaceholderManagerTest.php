@@ -23,7 +23,7 @@ class ScenarioPlaceholderManagerTest extends TestCase
     public static function provider_dates()
     {
         return [
-            'tomorrow' => ['Y-m-(d+1)', (new DateTimeImmutable('tomorrow'))->format('Y-m-d')],
+            'tomorrow' => ['Y-m-(d+1)', new DateTimeImmutable('tomorrow')->format('Y-m-d')],
             'next year' => ['(Y+1)-03-02', (date('Y') + 1).'-03-02'],
             'custom format' => ['(Y+1)-03-02 as j M y', '2 Mar '.(date('y') + 1)],
         ];

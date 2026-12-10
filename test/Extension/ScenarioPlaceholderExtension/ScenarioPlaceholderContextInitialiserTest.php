@@ -28,8 +28,8 @@ class ScenarioPlaceholderContextInitialiserTest extends TestCase
 
     public function testItAssignsPlaceholderManagerToContextsThatWantIt()
     {
-        $context = new class implements Context, ScenarioPlaceholderAwareContext {
-            public readonly ScenarioPlaceholderManager $manager;
+        $context = new readonly class implements Context, ScenarioPlaceholderAwareContext {
+            public ScenarioPlaceholderManager $manager;
 
             public function setScenarioPlaceholders(ScenarioPlaceholderManager $manager): void
             {

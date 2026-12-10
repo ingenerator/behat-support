@@ -45,11 +45,11 @@ class SimpleApiEmulatorContext implements Context, ApiEmulatorAwareContext
             return;
         }
 
-        $diff = (new Differ(new StrictUnifiedDiffOutputBuilder([
+        $diff = new Differ(new StrictUnifiedDiffOutputBuilder([
             'header' => "--- Expected\n+++ Actual\n",
             'addLineNumbers' => false,
             'emitNoLineEndEofWarning' => false,
-        ])))
+        ]))
             ->diff(
                 json_encode($expected, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
                 json_encode($request->parsed_body, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)

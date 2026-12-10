@@ -77,8 +77,8 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
                 new TableNode(
                     [
                         ['one', 'two', 'three'],
-                        ['any', 'lliB', (new DateTimeImmutable('tomorrow'))->format('Y-m-d')],
-                        ['any', 'reteP', (new DateTimeImmutable('yesterday'))->format('Y-m-d')],
+                        ['any', 'lliB', new DateTimeImmutable('tomorrow')->format('Y-m-d')],
+                        ['any', 'reteP', new DateTimeImmutable('yesterday')->format('Y-m-d')],
                     ]
                 ),
             ],
