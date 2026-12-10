@@ -3,6 +3,7 @@
 namespace Ingenerator\BehatSupport\Extension\ApiEmulatorExtension;
 
 use Countable;
+
 use function array_filter;
 use function array_map;
 use function sprintf;
@@ -20,7 +21,7 @@ class ApiEmulatorCapturedRequestCollection implements Countable
     }
 
     /**
-     * Assert that there are no requests in the collection
+     * Assert that there are no requests in the collection.
      *
      * @throws ApiEmulatorAssertionFailedException
      */
@@ -34,19 +35,14 @@ class ApiEmulatorCapturedRequestCollection implements Countable
     }
 
     /**
-     * Assert that there was exactly one request to a given method & URL (ignoring requests to anything else)
-     *
-     * @param string $method
-     * @param string $uri
-     *
-     * @return ApiEmulatorCapturedRequest
+     * Assert that there was exactly one request to a given method & URL (ignoring requests to anything else).
      */
     public function assertSingleRequestTo(string $method, string $uri): ApiEmulatorCapturedRequest
     {
         if ($this->requests === []) {
             throw new ApiEmulatorAssertionFailedException(
                 sprintf(
-                    "Expected exactly one request to %s %s but the emulator did not capture any requests.",
+                    'Expected exactly one request to %s %s but the emulator did not capture any requests.',
                     $method,
                     $uri
                 )
@@ -74,7 +70,7 @@ class ApiEmulatorCapturedRequestCollection implements Countable
     }
 
     /**
-     * Return a new collection containing only requests to the specified URI
+     * Return a new collection containing only requests to the specified URI.
      */
     public function filterByUri(string $uri): ApiEmulatorCapturedRequestCollection
     {
@@ -82,7 +78,7 @@ class ApiEmulatorCapturedRequestCollection implements Countable
     }
 
     /**
-     * Return a new collection containing only requests to the specified URI with the specified method
+     * Return a new collection containing only requests to the specified URI with the specified method.
      */
     public function filterByUriAndMethod(string $uri, string $method): ApiEmulatorCapturedRequestCollection
     {
@@ -92,7 +88,7 @@ class ApiEmulatorCapturedRequestCollection implements Countable
     }
 
     /**
-     * Return a new collection containing only requests that match the provided filter
+     * Return a new collection containing only requests that match the provided filter.
      *
      * @param callable(ApiEmulatorCapturedRequest):bool $matcher
      */
@@ -104,7 +100,7 @@ class ApiEmulatorCapturedRequestCollection implements Countable
     }
 
     /**
-     * Get a request by sequence number (e.g. the first request n=1, second request n=2, etc)
+     * Get a request by sequence number (e.g. the first request n=1, second request n=2, etc).
      *
      * @throws ApiEmulatorAssertionFailedException if n is higher than the number of requests in the collection
      */

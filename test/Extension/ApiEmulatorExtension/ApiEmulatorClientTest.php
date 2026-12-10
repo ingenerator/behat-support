@@ -16,21 +16,21 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 use Throwable;
+
 use function get_defined_vars;
 
 class ApiEmulatorClientTest extends TestCase
 {
-
     private string $base_url = 'http://my-emulator:8000';
 
     private HttpClientInterface $http_client;
 
-    public function test_it_is_initialisable()
+    public function testItIsInitialisable()
     {
         $this->assertInstanceOf(ApiEmulatorClient::class, $this->newSubject());
     }
 
-    public function test_it_can_delete_state()
+    public function testItCanDeleteState()
     {
         $this->http_client = new SpyingMockHttpClient(new MockResponse('State purged', ['http_code' => 204]));
         $this->newSubject()->deleteState();
@@ -43,7 +43,7 @@ class ApiEmulatorClientTest extends TestCase
 
     #[TestWith([404, 'HTTP 404'])]
     #[TestWith([202, 'HTTP 202'])]
-    public function test_delete_state_throws_on_unexpected_response($http_code, $expect_msg)
+    public function testDeleteStateThrowsOnUnexpectedResponse($http_code, $expect_msg)
     {
         $this->http_client = new MockHttpClient(new MockResponse('Hmmm', ['http_code' => $http_code]));
         $subject = $this->newSubject();
@@ -71,7 +71,7 @@ class ApiEmulatorClientTest extends TestCase
     }
 
     #[DataProvider('provider_ensure_healthy')]
-    public function test_it_can_ensure_healthy($response, $expect_thrown)
+    public function testItCanEnsureHealthy($response, $expect_thrown)
     {
         $this->http_client = new SpyingMockHttpClient(
             fn () => $response instanceof Throwable ? throw $response : $response
@@ -115,12 +115,12 @@ class ApiEmulatorClientTest extends TestCase
                 JSON,
                 new ApiEmulatorCapturedRequestCollection(
                     new ApiEmulatorCapturedRequest(
-                        id: "2023-08-24-09-01-21-658835",
-                        handler_pattern: "/^ping-200/",
-                        method: "DELETE",
-                        uri: "http://api-emulator-http:9000/ping-200?some=thing",
-                        headers: ["Content-Type" => ["application/json"]],
-                        parsed_body: ["success" => true]
+                        id: '2023-08-24-09-01-21-658835',
+                        handler_pattern: '/^ping-200/',
+                        method: 'DELETE',
+                        uri: 'http://api-emulator-http:9000/ping-200?some=thing',
+                        headers: ['Content-Type' => ['application/json']],
+                        parsed_body: ['success' => true]
                     ),
                 ),
             ],
@@ -147,19 +147,19 @@ class ApiEmulatorClientTest extends TestCase
                 JSON,
                 new ApiEmulatorCapturedRequestCollection(
                     new ApiEmulatorCapturedRequest(
-                        id: "2023-08-24-09-01-21-658835",
-                        handler_pattern: "**none**",
-                        method: "POST",
-                        uri: "http://api-emulator-http:9000/foo/bar",
-                        headers: ["Content-Type" => ["application/json"]],
+                        id: '2023-08-24-09-01-21-658835',
+                        handler_pattern: '**none**',
+                        method: 'POST',
+                        uri: 'http://api-emulator-http:9000/foo/bar',
+                        headers: ['Content-Type' => ['application/json']],
                         parsed_body: []
                     ),
                     new ApiEmulatorCapturedRequest(
-                        id: "2023-08-24-09-01-22-658835",
-                        handler_pattern: "**none**",
-                        method: "GET",
-                        uri: "http://api-emulator-http:9000/p/k",
-                        headers: ["Content-Type" => ["text/html"]],
+                        id: '2023-08-24-09-01-22-658835',
+                        handler_pattern: '**none**',
+                        method: 'GET',
+                        uri: 'http://api-emulator-http:9000/p/k',
+                        headers: ['Content-Type' => ['text/html']],
                         parsed_body: []
                     ),
                 ),
@@ -167,11 +167,10 @@ class ApiEmulatorClientTest extends TestCase
         ];
     }
 
-
     #[DataProvider('provider_list_requests')]
-    public function test_it_can_fetch_list_of_all_requests(
+    public function testItCanFetchListOfAllRequests(
         string $response_body,
-        ApiEmulatorCapturedRequestCollection $expect
+        ApiEmulatorCapturedRequestCollection $expect,
     ) {
         $this->http_client = new SpyingMockHttpClient(new MockResponse($response_body, ['http_code' => 200]));
         $requests = $this->newSubject()->listRequests();
@@ -185,7 +184,7 @@ class ApiEmulatorClientTest extends TestCase
 
     #[TestWith(['any/old/path'])]
     #[TestWith(['/any/old/path'])]
-    public function test_it_can_populate_handler_data_repository($path)
+    public function testItCanPopulateHandlerDataRepository($path)
     {
         $this->http_client = new SpyingMockHttpClient(new MockResponse('Stored handler data', ['http_code' => 200]));
         $this->newSubject()->populateRepository($path, ['some' => ['json' => true]]);
@@ -202,7 +201,7 @@ class ApiEmulatorClientTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->http_client = new MockHttpClient;
+        $this->http_client = new MockHttpClient();
     }
 
     private function newSubject(): ApiEmulatorClient
@@ -229,5 +228,4 @@ class SpyingMockHttpClient extends MockHttpClient
     {
         Assert::assertSame([get_defined_vars()], $this->requests);
     }
-
 }

@@ -12,12 +12,12 @@ class ScenarioPlaceholderContextInitialiserTest extends TestCase
 {
     private ScenarioPlaceholderManager $manager;
 
-    public function test_it_is_initialisable()
+    public function testItIsInitialisable()
     {
         $this->assertInstanceOf(ScenarioPlaceholderContextInitializer::class, $this->newSubject());
     }
 
-    public function test_it_does_nothing_with_arbitrary_contexts()
+    public function testItDoesNothingWithArbitraryContexts()
     {
         $this->newSubject()->initializeContext(
             new class implements Context {
@@ -26,10 +26,10 @@ class ScenarioPlaceholderContextInitialiserTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function test_it_assigns_placeholder_manager_to_contexts_that_want_it()
+    public function testItAssignsPlaceholderManagerToContextsThatWantIt()
     {
-        $context = new class implements Context, ScenarioPlaceholderAwareContext {
-            public readonly ScenarioPlaceholderManager $manager;
+        $context = new readonly class implements Context, ScenarioPlaceholderAwareContext {
+            public ScenarioPlaceholderManager $manager;
 
             public function setScenarioPlaceholders(ScenarioPlaceholderManager $manager): void
             {
@@ -44,7 +44,7 @@ class ScenarioPlaceholderContextInitialiserTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->manager = new ScenarioPlaceholderManager;
+        $this->manager = new ScenarioPlaceholderManager();
         parent::setUp();
     }
 
@@ -52,5 +52,4 @@ class ScenarioPlaceholderContextInitialiserTest extends TestCase
     {
         return new ScenarioPlaceholderContextInitializer($this->manager);
     }
-
 }

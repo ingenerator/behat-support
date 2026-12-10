@@ -1,10 +1,10 @@
 <?php
+
 /**
  * @author    Craig Gosman <craig@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Extension;
-
 
 use Behat\Behat\EventDispatcher\ServiceContainer\EventDispatcherExtension;
 use Behat\Testwork\ServiceContainer\Extension;
@@ -61,6 +61,4 @@ class ResizeBrowserWindowExtension implements Extension
     {
         // no-op
     }
-
-
 }

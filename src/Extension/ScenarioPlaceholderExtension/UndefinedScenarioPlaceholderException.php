@@ -2,7 +2,8 @@
 
 namespace Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension;
 
-class UndefinedScenarioPlaceholderException extends \InvalidArgumentException
-{
+use InvalidArgumentException;
 
+class UndefinedScenarioPlaceholderException extends InvalidArgumentException
+{
 }

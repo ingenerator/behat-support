@@ -1,16 +1,26 @@
 <?php
+
 /**
  * @author    Andrew Coulton <andrew@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Param;
 
+use DateInterval;
+use DateTimeImmutable;
+use InvalidArgumentException;
+
+use function implode;
+use function in_array;
+use function is_numeric;
+use function preg_match;
+use function strtoupper;
+use function substr;
 
 class DateParam
 {
-
     /**
-     * Parses a relative date string in a more concise, powerful and predictable way than PHP's string handling
+     * Parses a relative date string in a more concise, powerful and predictable way than PHP's string handling.
      *
      * Examples:
      *   * Y-m-d         -> today
@@ -25,30 +35,30 @@ class DateParam
      *
      * @param string $string
      *
-     * @return \DateTimeImmutable
+     * @return DateTimeImmutable
      */
-    public static function parse($string, ?\DateTimeImmutable $relative_to = NULL)
+    public static function parse($string, ?DateTimeImmutable $relative_to = null)
     {
-        $relative_to = $relative_to ?: new \DateTimeImmutable('00:00:00');
+        $relative_to = $relative_to ?: new DateTimeImmutable('00:00:00');
 
-        if (\in_array($string, ['today', 'Y-m-d'])) {
+        if (in_array($string, ['today', 'Y-m-d'])) {
             return $relative_to;
         }
 
-        if ( ! \preg_match(static::regex(), $string, $matches)) {
-            throw new \InvalidArgumentException('Invalid date specification string `'.$string.'`');
-        };
+        if (!preg_match(static::regex(), $string, $matches)) {
+            throw new InvalidArgumentException('Invalid date specification string `'.$string.'`');
+        }
 
         $base_date = [];
         $modifiers = [];
         foreach (['d', 'm', 'Y'] as $component) {
             $base_date[$component] = $relative_to->format($component);
-            $component_match       = $matches[$component];
+            $component_match = $matches[$component];
 
             if ($component_match[0] === '(') {
                 // This is a relative date specification
                 $modifiers[$component] = $component_match;
-            } elseif (\is_numeric($component_match)) {
+            } elseif (is_numeric($component_match)) {
                 // Use the explicit date value
                 $base_date[$component] = $component_match;
             }
@@ -59,8 +69,8 @@ class DateParam
         foreach ($modifiers as $date_part => $modifier) {
             // modifier as `(d+4)`, `(m-3)`, etc
             $operator = $modifier[2];
-            $interval = new \DateInterval('P'.\substr($modifier, 3, -1).\strtoupper($date_part));
-            $date     = ($operator === '+') ? $date->add($interval) : $date->sub($interval);
+            $interval = new DateInterval('P'.substr($modifier, 3, -1).strtoupper($date_part));
+            $date = ($operator === '+') ? $date->add($interval) : $date->sub($interval);
         }
 
         return $date;
@@ -72,7 +82,7 @@ class DateParam
     private static function regex()
     {
         static $regex;
-        if ( ! $regex) {
+        if (!$regex) {
             $parts = [];
             foreach (['Y', 'm', 'd'] as $part) {
                 $parts[] =
@@ -84,10 +94,9 @@ class DateParam
                     ."\\({$part}[+-][0-9]+\\)" // (d+3) for +3 days
                     .')';
             }
-            $regex = '/^'.\implode('-', $parts).'$/';
+            $regex = '/^'.implode('-', $parts).'$/';
         }
 
         return $regex;
     }
-
 }

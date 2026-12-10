@@ -1,10 +1,10 @@
 <?php
+
 /**
  * @author    Andrew Coulton <andrew@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Extension\TestDataExtension;
-
 
 use Behat\Behat\EventDispatcher\Event\ScenarioTested;
 use Doctrine\ORM\EntityManager;
@@ -14,13 +14,11 @@ use test\behat\support\BehatDatabase\BehatDbManager;
 use test\support\TestData\TestDataManager;
 
 /**
- * Responsible for managing a pair of behat database / test data manager instances for a scenario
+ * Responsible for managing a pair of behat database / test data manager instances for a scenario.
  *
  * Clears all internal handles at the start of each scenario by binding to the behat
  * event framework, so that every scenario has a completely clean set of entity manager
  * / repository / test data managers.
- *
- * @package Ingenerator\BehatSupport\Extension\TestDataExtension
  */
 class BehatDbMaintainer implements EventSubscriberInterface
 {
@@ -56,18 +54,17 @@ class BehatDbMaintainer implements EventSubscriberInterface
      */
     public function getBehatDb()
     {
-        if ( ! $this->behat_db) {
+        if (!$this->behat_db) {
             $this->initDatabase();
         }
 
         return $this->behat_db;
-
     }
 
     protected function initDatabase()
     {
-        $em              = $this->getEntityManager();
-        $this->behat_db  = new BehatDbManager($this->dependencies);
+        $em = $this->getEntityManager();
+        $this->behat_db = new BehatDbManager($this->dependencies);
         $this->test_data = new TestDataManager($em);
     }
 
@@ -84,7 +81,7 @@ class BehatDbMaintainer implements EventSubscriberInterface
      */
     public function getTestDataManager()
     {
-        if ( ! $this->test_data) {
+        if (!$this->test_data) {
             $this->initDatabase();
         }
 
@@ -97,9 +94,7 @@ class BehatDbMaintainer implements EventSubscriberInterface
      */
     public function resetTestDb()
     {
-        $this->behat_db = $this->test_data = NULL;
+        $this->behat_db = $this->test_data = null;
         $this->getEntityManager()->clear();
     }
-
-
 }

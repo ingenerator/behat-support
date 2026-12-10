@@ -1,19 +1,23 @@
 <?php
+
 /**
  * @author    Andrew Coulton <andrew@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Extension;
 
-
 use Behat\Behat\Context\ServiceContainer\ContextExtension;
 use Behat\Testwork\ServiceContainer\Extension;
 use Behat\Testwork\ServiceContainer\ExtensionManager;
+use Dependencies;
 use Ingenerator\BehatSupport\Extension\KohanaDependenciesExtension\KohanaDependenciesInitialiser;
+use RuntimeException;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
+
+use function class_exists;
 
 class KohanaDependenciesExtension implements Extension
 {
@@ -34,17 +38,14 @@ class KohanaDependenciesExtension implements Extension
 
     public function load(ContainerBuilder $container, array $config)
     {
-        if ( ! \class_exists('\Dependencies')) {
-            throw new \RuntimeException('No `\Dependencies` class found : is Kohana bootstrapped?');
+        if (!class_exists('\Dependencies')) {
+            throw new RuntimeException('No `\Dependencies` class found : is Kohana bootstrapped?');
         }
-        $container->set('kohana.dependencies', \Dependencies::instance());
+        $container->set('kohana.dependencies', Dependencies::instance());
 
         $this->loadInitialiser($container);
     }
 
-    /**
-     * @param ContainerBuilder $container
-     */
     protected function loadInitialiser(ContainerBuilder $container)
     {
         $definition = new Definition(KohanaDependenciesInitialiser::class, [new Reference('kohana.dependencies')]);
@@ -56,6 +57,4 @@ class KohanaDependenciesExtension implements Extension
     {
         // No-op
     }
-
-
 }

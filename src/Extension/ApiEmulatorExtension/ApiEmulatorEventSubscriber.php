@@ -4,8 +4,10 @@ namespace Ingenerator\BehatSupport\Extension\ApiEmulatorExtension;
 
 use Behat\Behat\EventDispatcher\Event\ScenarioTested;
 use Behat\Testwork\EventDispatcher\Event\SuiteTested;
+use DateInterval;
 use Ingenerator\PHPUtils\DateTime\Clock\RealtimeClock;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+
 use function implode;
 
 class ApiEmulatorEventSubscriber implements EventSubscriberInterface
@@ -22,13 +24,13 @@ class ApiEmulatorEventSubscriber implements EventSubscriberInterface
         private readonly ApiEmulatorClient $client,
         private readonly int $healthcheck_timeout_seconds,
         private readonly int $healthcheck_retry_interval_ms,
-        private readonly RealtimeClock $clock = new RealtimeClock,
+        private readonly RealtimeClock $clock = new RealtimeClock(),
     ) {
     }
 
     public function beforeSuite(): void
     {
-        $timeout = $this->clock->getDateTime()->add(new \DateInterval('PT'.$this->healthcheck_timeout_seconds.'S'));
+        $timeout = $this->clock->getDateTime()->add(new DateInterval('PT'.$this->healthcheck_timeout_seconds.'S'));
         $errors = [];
 
         while ($this->clock->getDateTime() < $timeout) {
@@ -54,6 +56,4 @@ class ApiEmulatorEventSubscriber implements EventSubscriberInterface
     {
         $this->client->deleteState();
     }
-
-
 }

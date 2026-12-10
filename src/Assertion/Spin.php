@@ -1,10 +1,17 @@
 <?php
+
 /**
  * @author    Andrew Coulton <andrew@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Assertion;
 
+use Behat\Mink\Exception\UnsupportedDriverActionException;
+use Exception;
+
+use function call_user_func;
+use function microtime;
+use function usleep;
 
 /**
  * Runs a callable assertion, waiting and retrying if required, and returns the result or throws
@@ -26,8 +33,6 @@ namespace Ingenerator\BehatSupport\Assertion;
  *    Spin::fn(fn() => callMyApi())
  *      ->setExceptionFilter(fn(Exception $e) => $e->getMessage() === "Please wait")
  *      ->forSeconds(10);
- *
- * @package Ingenerator\BehatSupport\Assertion
  */
 class Spin
 {
@@ -52,7 +57,6 @@ class Spin
     protected $exception_filter;
 
     /**
-     *
      * @param callable $assertion
      *
      * @see Spin::fn
@@ -60,7 +64,7 @@ class Spin
     protected function __construct($assertion)
     {
         $this->assertion = $assertion;
-        $this->delay_ms  = static::$default_delay_ms;
+        $this->delay_ms = static::$default_delay_ms;
     }
 
     /**
@@ -74,17 +78,15 @@ class Spin
     }
 
     /**
-     * Run the assertion up to $retry_count times and return the result
+     * Run the assertion up to $retry_count times and return the result.
      *
      * @param int $retry_count
-     *
-     * @return mixed
      */
     public function forAttempts($retry_count)
     {
         return $this->retryAssertionWhile(
-            function () use (& $retries, $retry_count) {
-                $retries++;
+            function () use (&$retries, $retry_count) {
+                ++$retries;
 
                 return $retries < $retry_count;
             }
@@ -92,66 +94,61 @@ class Spin
     }
 
     /**
-     * Run the assertion while the callback returns true
+     * Run the assertion while the callback returns true.
      *
      * @param callable $should_retry
      *
-     * @return mixed
-     * @throws \Behat\Mink\Exception\UnsupportedDriverActionException
-     * @throws \Exception
+     * @throws UnsupportedDriverActionException
+     * @throws Exception
      */
     protected function retryAssertionWhile($should_retry)
     {
-        $last_exception = NULL;
+        $last_exception = null;
         do {
             try {
-                return \call_user_func($this->assertion);
-            } catch (\Exception $e) {
+                return call_user_func($this->assertion);
+            } catch (Exception $e) {
                 if ($this->shouldRetryException($e)) {
                     $last_exception = $e;
                 } else {
                     throw $e;
                 }
             }
-            \usleep($this->delay_ms * 1000);
+            usleep($this->delay_ms * 1000);
         } while ($should_retry());
 
         throw $last_exception;
     }
 
-    protected function shouldRetryException(\Exception $e): bool
+    protected function shouldRetryException(Exception $e): bool
     {
-        if ($e instanceof \Behat\Mink\Exception\UnsupportedDriverActionException) {
-            return FALSE;
+        if ($e instanceof UnsupportedDriverActionException) {
+            return false;
         }
 
         if ($this->exception_filter) {
             return ($this->exception_filter)($e);
         }
 
-        return TRUE;
+        return true;
     }
 
     /**
-     * Retry the assertion for up to the maximum number of seconds
+     * Retry the assertion for up to the maximum number of seconds.
      *
      * @param float $seconds
-     *
-     * @return mixed
      */
     public function forSeconds($seconds)
     {
-        $end_by = \microtime(TRUE) + $seconds;
+        $end_by = microtime(true) + $seconds;
 
         return $this->retryAssertionWhile(
-            function () use ($end_by) {
-                return \microtime(TRUE) < $end_by;
-            }
+            fn () => microtime(true) < $end_by
         );
     }
 
     /**
-     * Set the number of milliseconds to wait between retries (defaults to Spin::$default_delay_ms)
+     * Set the number of milliseconds to wait between retries (defaults to Spin::$default_delay_ms).
      *
      * @param int $delay
      *
@@ -165,8 +162,6 @@ class Spin
     }
 
     /**
-     * @param callable $filter
-     *
      * @return $this
      */
     public function setExceptionFilter(callable $filter)
@@ -175,5 +170,4 @@ class Spin
 
         return $this;
     }
-
 }

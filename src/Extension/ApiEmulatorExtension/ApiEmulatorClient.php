@@ -5,19 +5,19 @@ namespace Ingenerator\BehatSupport\Extension\ApiEmulatorExtension;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
+
 use function array_map;
 use function json_decode;
 use function ltrim;
+
 use const JSON_THROW_ON_ERROR;
 
 class ApiEmulatorClient
 {
-
     public function __construct(
         private readonly HttpClientInterface $http_client,
-        public readonly string $base_url
+        public readonly string $base_url,
     ) {
-
     }
 
     /**
@@ -29,7 +29,7 @@ class ApiEmulatorClient
     }
 
     /**
-     * Ensure that the emulator healthcheck is returning a 200, or fail
+     * Ensure that the emulator healthcheck is returning a 200, or fail.
      *
      * @throws ApiEmulatorException if the emulator is not healthy
      */
@@ -46,7 +46,7 @@ class ApiEmulatorClient
     }
 
     /**
-     * List all the requests captured since the last time the emulator state was reset
+     * List all the requests captured since the last time the emulator state was reset.
      */
     public function listRequests(): ApiEmulatorCapturedRequestCollection
     {
@@ -75,7 +75,7 @@ class ApiEmulatorClient
         string $method,
         string $path,
         int $expect_code,
-        array $options = []
+        array $options = [],
     ): ResponseInterface {
         $url = $this->base_url.$path;
         $response = $this->http_client->request($method, $url, $options);
@@ -85,7 +85,7 @@ class ApiEmulatorClient
             // the __destruct method whenever the object goes out of scope... :(
             throw new ApiEmulatorException(
                 sprintf(
-                    "Emulator request failed: got HTTP %s from %s %s (expected %s)",
+                    'Emulator request failed: got HTTP %s from %s %s (expected %s)',
                     $response->getStatusCode(),
                     $method,
                     $url,
@@ -96,5 +96,4 @@ class ApiEmulatorClient
 
         return $response;
     }
-
 }

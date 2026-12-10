@@ -1,26 +1,30 @@
 <?php
+
 /**
  * @author    Andrew Coulton <andrew@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Mink;
 
-
 use Behat\Mink\Session;
+use RuntimeException;
+
+use function base64_decode;
+use function file_put_contents;
+use function json_encode;
+use function strtr;
+use function uniqid;
 
 /**
- * Downloads binary resources using the user's current session
+ * Downloads binary resources using the user's current session.
  *
  * Use when you need to access protected resources, such as profile images, generated export files,
  * etc. This will obviously be slow : use it sparingly and only if you plan to do something with the
  * downloaded content.
- *
- * @package Ingenerator\BehatSupport\Mink
  */
 class MinkResourceDownloader
 {
-
-    const DL_SCRIPT = <<<'JS'
+    public const DL_SCRIPT = <<<'JS'
         (function (resource_url) {
             var req = new XMLHttpRequest(),
                 reader = new FileReader(),
@@ -54,10 +58,7 @@ class MinkResourceDownloader
         })(RESOURCE_URL)
 JS;
 
-
     /**
-     * @param \Behat\Mink\Session $session
-     *
      * @return static
      */
     public static function forSession(Session $session)
@@ -65,7 +66,7 @@ JS;
         return new static($session);
     }
 
-    protected function __construct(private Session $mink)
+    protected function __construct(private readonly Session $mink)
     {
     }
 
@@ -76,24 +77,23 @@ JS;
      */
     public function download($url, $local_path, $timeout_ms = 2000)
     {
-        $handle = \uniqid('_dl_handle');
-        $script = \strtr(
+        $handle = uniqid('_dl_handle');
+        $script = strtr(
             static::DL_SCRIPT,
-            ['RESOURCE_URL' => \json_encode($url), 'HANDLER' => $handle]
+            ['RESOURCE_URL' => json_encode($url), 'HANDLER' => $handle]
         );
         $this->mink->executeScript($script);
-        if ( ! $this->mink->wait($timeout_ms, "window.$handle.isComplete();")) {
-            throw new \RuntimeException('Timed out waiting for '.$url.' to download');
+        if (!$this->mink->wait($timeout_ms, "window.$handle.isComplete();")) {
+            throw new RuntimeException('Timed out waiting for '.$url.' to download');
         }
 
         $result = $this->mink->evaluateScript("window.$handle.getResult();");
-        if ( ! $result['success']) {
-            throw new \RuntimeException('Error downloading '.$url.' : '.$result['error']);
+        if (!$result['success']) {
+            throw new RuntimeException('Error downloading '.$url.' : '.$result['error']);
         }
 
-        if ( ! \file_put_contents($local_path, \base64_decode($result['base64_content']))) {
-            throw new \RuntimeException('Could not save downloaded content to '.$local_path);
+        if (!file_put_contents($local_path, base64_decode($result['base64_content']))) {
+            throw new RuntimeException('Could not save downloaded content to '.$local_path);
         }
     }
-
 }

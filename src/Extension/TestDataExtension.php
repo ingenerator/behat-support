@@ -1,10 +1,10 @@
 <?php
+
 /**
  * @author    Andrew Coulton <andrew@ingenerator.com>
  */
 
 namespace Ingenerator\BehatSupport\Extension;
-
 
 use Behat\Behat\Context\ServiceContainer\ContextExtension;
 use Behat\Behat\EventDispatcher\ServiceContainer\EventDispatcherExtension;
@@ -40,9 +40,6 @@ class TestDataExtension implements Extension
         $this->loadInitialiser($container);
     }
 
-    /**
-     * @param ContainerBuilder $container
-     */
     protected function loadMaintainer(ContainerBuilder $container)
     {
         $definition = new Definition(BehatDbMaintainer::class, [new Reference('kohana.dependencies')]);
@@ -50,9 +47,6 @@ class TestDataExtension implements Extension
         $container->setDefinition('test_data.maintainer', $definition);
     }
 
-    /**
-     * @param ContainerBuilder $container
-     */
     protected function loadInitialiser(ContainerBuilder $container)
     {
         $definition = new Definition(BehatDbInitialiser::class, [new Reference('test_data.maintainer')]);
@@ -64,5 +58,4 @@ class TestDataExtension implements Extension
     {
         // No-op
     }
-
 }

@@ -17,8 +17,8 @@ use Symfony\Component\HttpClient\HttpClient;
 
 class ApiEmulatorExtension implements Extension
 {
-    const EMULATOR_HTTP_CLIENT_SERVICE_ID = 'api_emulator_client.http_client';
-    const EMULATOR_CLIENT_SERVICE_ID = 'api_emulator_client';
+    public const EMULATOR_HTTP_CLIENT_SERVICE_ID = 'api_emulator_client.http_client';
+    public const EMULATOR_CLIENT_SERVICE_ID = 'api_emulator_client';
 
     public function getConfigKey()
     {
@@ -60,7 +60,6 @@ class ApiEmulatorExtension implements Extension
         $container_builder->setDefinition(self::EMULATOR_HTTP_CLIENT_SERVICE_ID, $definition);
     }
 
-
     private function loadEmulatorClientService(ContainerBuilder $container, array $config): void
     {
         $container->setDefinition(
@@ -92,7 +91,7 @@ class ApiEmulatorExtension implements Extension
             [
                 new Reference(self::EMULATOR_CLIENT_SERVICE_ID),
                 $config['healthcheck_wait_timeout_seconds'],
-                $config['healthcheck_retry_interval_ms']
+                $config['healthcheck_retry_interval_ms'],
             ]
         );
         $definition->addTag(EventDispatcherExtension::SUBSCRIBER_TAG, ['priority' => 0]);
@@ -103,6 +102,4 @@ class ApiEmulatorExtension implements Extension
     {
         // no-op
     }
-
-
 }
