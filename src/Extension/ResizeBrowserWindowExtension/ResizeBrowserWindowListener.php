@@ -11,6 +11,9 @@ use Behat\Behat\EventDispatcher\Event\ScenarioTested;
 use Behat\Mink\Mink;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
+/**
+ * @deprecated
+ */
 class ResizeBrowserWindowListener implements EventSubscriberInterface
 {
     /**
