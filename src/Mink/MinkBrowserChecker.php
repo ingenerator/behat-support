@@ -10,6 +10,7 @@ use Behat\Mink\Driver\DriverInterface;
 use Behat\Mink\Driver\GoutteDriver;
 use Behat\Mink\Exception\UnsupportedDriverActionException;
 use Behat\Mink\Session;
+use Behat\Testwork\Deprecation\DeprecationCollector;
 use DMore\ChromeDriver\ChromeDriver;
 
 class MinkBrowserChecker
@@ -22,9 +23,15 @@ class MinkBrowserChecker
      * this simplifies asserting the driver is correct and providing type-hinting to the IDE.
      *
      * @throws UnsupportedDriverActionException
+     *
+     * @deprecated Use MinkBrowserChecker::requireDriverType
      */
     public static function requireChromeDriver(Session $session): ChromeDriver
     {
+        DeprecationCollector::trigger(
+            __METHOD__.' is deprecated and will be removed in ingenerator/behat-support 2.0, use MinkBrowserChecker::requireDriverType()',
+        );
+
         return static::requireDriverType(ChromeDriver::class, $session);
     }
 
@@ -35,16 +42,27 @@ class MinkBrowserChecker
      * not part of the standard Mink interface. This should generally be avoided, but if necessary
      * this simplifies asserting the driver is correct and providing type-hinting to the IDE.
      *
-     * @return ChromeDriver
-     *
      * @throws UnsupportedDriverActionException
+     *
+     * @deprecated Use MinkBrowserChecker::requireDriverType
      */
     public static function requireGoutteDriver(Session $session): GoutteDriver
     {
+        DeprecationCollector::trigger(
+            __METHOD__.' is deprecated and will be removed in ingenerator/behat-support 2.0, use MinkBrowserChecker::requireDriverType()',
+        );
+
         return static::requireDriverType(GoutteDriver::class, $session);
     }
 
-    private static function requireDriverType(string $class, Session $session): DriverInterface
+    /**
+     * @template T of class-string<DriverInterface>
+     *
+     * @param T $class The class of driver to require
+     *
+     * @return T
+     */
+    public static function requireDriverType(string $class, Session $session): DriverInterface
     {
         $driver = $session->getDriver();
         if ($driver instanceof $class) {
