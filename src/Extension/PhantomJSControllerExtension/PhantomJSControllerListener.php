@@ -23,6 +23,9 @@ use function preg_split;
 use function register_shutdown_function;
 use function sleep;
 
+/**
+ * @deprecated This extension is deprecated and will be removed in ingenerator/behat-support 2.0
+ */
 class PhantomJSControllerListener implements EventSubscriberInterface
 {
     /**
