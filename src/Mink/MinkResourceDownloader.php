@@ -7,6 +7,7 @@
 namespace Ingenerator\BehatSupport\Mink;
 
 use Behat\Mink\Session;
+use Behat\Testwork\Deprecation\DeprecationCollector;
 use RuntimeException;
 
 use function base64_decode;
@@ -21,6 +22,11 @@ use function uniqid;
  * Use when you need to access protected resources, such as profile images, generated export files,
  * etc. This will obviously be slow : use it sparingly and only if you plan to do something with the
  * downloaded content.
+ *
+ * @deprecated Either use the browser's native download (and read from a shared disk) or connect directly to the server.
+ *             If using a browserkit based driver, clicking a download link will generally give you the file as the next
+ *             mink response. If using a real browser, and downloads are sandboxed, one option is to use e.g. Guzzle and
+ *             just copy any session cookies from the Mink driver to your Guzzle client.
  */
 class MinkResourceDownloader
 {
@@ -77,6 +83,9 @@ JS;
      */
     public function download($url, $local_path, $timeout_ms = 2000)
     {
+        DeprecationCollector::trigger(
+            self::class.' is deprecated and will be removed in ingenerator/behat-support 2.0, use native browser downloads or implement your own',
+        );
         $handle = uniqid('_dl_handle');
         $script = strtr(
             static::DL_SCRIPT,

@@ -11,6 +11,7 @@ use Behat\Mink\Element\NodeElement;
 use Behat\Mink\Exception\ExpectationException;
 use Behat\Mink\Session;
 use Behat\Mink\WebAssert;
+use Behat\Testwork\Deprecation\DeprecationCollector;
 use Ingenerator\BehatSupport\Assertion\Spin;
 use Ingenerator\BehatSupport\Mink\MinkBrowserChecker;
 use InvalidArgumentException;
@@ -32,6 +33,9 @@ use const JSON_PRETTY_PRINT;
 
 /**
  * Helper for the 4.x series of select2/select2.
+ *
+ * @deprecated no longer supported and will be removed in ingenerator/behat-support 2.0. If you're still using a select2
+ *             control, we recommend copying this class to your own project and updating as required.
  */
 class Select2v4
 {
@@ -52,6 +56,7 @@ class Select2v4
 
     protected function __construct(Session $session, NodeElement $base_select)
     {
+        DeprecationCollector::trigger(self::class.' is deprecated and will be removed in ingenerator/behat-support 2.0');
         MinkBrowserChecker::requireJavascript($session);
 
         if (!$base_select->hasClass('select2-hidden-accessible')) {

@@ -7,6 +7,7 @@
 namespace Ingenerator\BehatSupport\Extension;
 
 use Behat\Behat\EventDispatcher\ServiceContainer\EventDispatcherExtension;
+use Behat\Testwork\Deprecation\DeprecationCollector;
 use Behat\Testwork\ServiceContainer\Extension;
 use Behat\Testwork\ServiceContainer\ExtensionManager;
 use Ingenerator\BehatSupport\Extension\ResizeBrowserWindowExtension\ResizeBrowserWindowListener;
@@ -15,6 +16,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
+/**
+ * @deprecated This extension is deprecated and will be removed in ingenerator/behat-support 2.0
+ */
 class ResizeBrowserWindowExtension implements Extension
 {
     public function configure(ArrayNodeDefinition $builder)
@@ -41,6 +45,9 @@ class ResizeBrowserWindowExtension implements Extension
 
     public function load(ContainerBuilder $container, array $config)
     {
+        DeprecationCollector::trigger(
+            static::class.' is deprecated and will be removed in ingenerator/behat-support 2.0',
+        );
         $this->loadListener($container, $config);
     }
 
