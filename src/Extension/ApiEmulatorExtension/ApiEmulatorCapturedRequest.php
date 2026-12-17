@@ -2,6 +2,9 @@
 
 namespace Ingenerator\BehatSupport\Extension\ApiEmulatorExtension;
 
+use InvalidArgumentException;
+
+use function parse_url;
 use function uniqid;
 
 /**
@@ -43,5 +46,29 @@ class ApiEmulatorCapturedRequest
         public readonly array $headers,
         public readonly array $parsed_body,
     ) {
+    }
+
+    public function matchesRootRelativeUri(string $uri): bool
+    {
+        if (!str_starts_with($uri, '/') || str_starts_with($uri, '//')) {
+            throw new InvalidArgumentException('URI must be root-relative: '.$uri);
+        }
+
+        return $uri === $this->getRootRelativeUri();
+    }
+
+    public function getRootRelativeUri(): string
+    {
+        $parsed = parse_url($this->uri);
+        if ($parsed === false) {
+            throw new InvalidArgumentException('Could not parse captured URI: '.$this->uri);
+        }
+
+        $path = $parsed['path'] ?? '/';
+        if (array_key_exists('query', $parsed)) {
+            return $path.'?'.$parsed['query'];
+        }
+
+        return $path;
     }
 }
