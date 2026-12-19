@@ -2,12 +2,12 @@
 
 namespace test\Ingenerator\BehatSupport\Extension\ApiEmulatorExtension;
 
-use Behat\Testwork\Deprecation\DeprecationCollector;
 use Closure;
 use Error;
 use Ingenerator\BehatSupport\Extension\ApiEmulatorExtension\ApiEmulatorAssertionFailedException;
 use Ingenerator\BehatSupport\Extension\ApiEmulatorExtension\ApiEmulatorCapturedRequest;
 use Ingenerator\BehatSupport\Extension\ApiEmulatorExtension\ApiEmulatorCapturedRequestCollection;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -41,95 +41,6 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
     }
 
     public static function provider_assert_single_request(): iterable
-    {
-        yield from self::provider_assert_single_deprecated_examples();
-        yield from self::provider_assert_single_root_relative();
-    }
-
-    private static function provider_assert_single_deprecated_examples(): iterable
-    {
-        return [
-            'deprecated (full URI) - no requests' => [
-                new ApiEmulatorCapturedRequestCollection(),
-                'http://emulator:90/foo/bar',
-                'Expected exactly one request to GET http://emulator:90/foo/bar but the emulator did not capture any requests.',
-            ],
-            'deprecated (full URI) - request to wrong URL' => [
-                new ApiEmulatorCapturedRequestCollection(
-                    ApiEmulatorCapturedRequest::stubWith(method: 'POST', uri: 'http://emulator:90/foo/baz'),
-                ),
-                'http://emulator:90/foo/bar',
-                <<<TEXT
-                Expected exactly one request to GET http://emulator:90/foo/bar but got:
-                 - POST http://emulator:90/foo/baz
-                TEXT,
-            ],
-            'deprecated (full URI) - request with wrong method' => [
-                new ApiEmulatorCapturedRequestCollection(
-                    ApiEmulatorCapturedRequest::stubWith(method: 'POST', uri: 'http://emulator:90/foo/bar'),
-                ),
-                'http://emulator:90/foo/bar',
-                <<<TEXT
-                Expected exactly one request to GET http://emulator:90/foo/bar but got:
-                 - POST http://emulator:90/foo/bar
-                TEXT,
-            ],
-            'deprecated (full URI) - multiple requests to expected route' => [
-                new ApiEmulatorCapturedRequestCollection(
-                    ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/foo/bar'),
-                    ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/foo/bar'),
-                ),
-                'http://emulator:90/foo/bar',
-                <<<TEXT
-                Expected exactly one request to GET http://emulator:90/foo/bar but got:
-                 - GET http://emulator:90/foo/bar
-                 - GET http://emulator:90/foo/bar
-                TEXT,
-            ],
-            'deprecated (full URI) - passes with correct method & URL' => [
-                new ApiEmulatorCapturedRequestCollection(
-                    ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/foo/bar'),
-                ),
-                'http://emulator:90/foo/bar',
-                false,
-            ],
-            'deprecated (full URI) - passes even if there are requests to other URLS' => [
-                new ApiEmulatorCapturedRequestCollection(
-                    ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/foo/bar'),
-                    ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/something-else'),
-                ),
-                'http://emulator:90/foo/bar',
-                false,
-            ],
-            'deprecated (full URI) - passes even if there are requests with another method' => [
-                new ApiEmulatorCapturedRequestCollection(
-                    ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/foo/bar'),
-                    ApiEmulatorCapturedRequest::stubWith(method: 'POST', uri: 'http://emulator:90/foo/bar'),
-                ),
-                'http://emulator:90/foo/bar',
-                false,
-            ],
-            'deprecated (full URI) - fails with different querystring' => [
-                new ApiEmulatorCapturedRequestCollection(
-                    ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/foo/bar?some=value'),
-                ),
-                'http://emulator:90/foo/bar?other=value',
-                <<<TEXT
-                Expected exactly one request to GET http://emulator:90/foo/bar?other=value but got:
-                 - GET http://emulator:90/foo/bar?some=value
-                TEXT,
-            ],
-            'deprecated (full URI) - passes with correct querystring' => [
-                new ApiEmulatorCapturedRequestCollection(
-                    ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/foo/bar?some=value'),
-                ),
-                'http://emulator:90/foo/bar?some=value',
-                false,
-            ],
-        ];
-    }
-
-    private static function provider_assert_single_root_relative(): iterable
     {
         return [
             'no requests' => [
@@ -235,7 +146,7 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
 
         $this->assertSame(
             $request,
-            $subject->assertSingleRequestTo('POST', 'http://emulator:90/something?here'),
+            $subject->assertSingleRequestTo('POST', '/something?here'),
         );
     }
 
@@ -315,51 +226,31 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{callable(ApiEmulatorCapturedRequestCollection):void, bool}>
+     * @return iterable<string, array{callable(ApiEmulatorCapturedRequestCollection):void}>
      */
-    public static function provider_deprecated_filter(): iterable
+    public static function provider_invalid_filter(): iterable
     {
         yield 'filterByUri with full URI' => [
             fn (ApiEmulatorCapturedRequestCollection $coll) => $coll->filterByUri('http://api-emulator:9000/some/path?foo=bar'),
-            true,
-        ];
-
-        yield 'filterByUri with root-relative URI' => [
-            fn (ApiEmulatorCapturedRequestCollection $coll) => $coll->filterByUri('/some/path?foo=bar'),
-            false,
         ];
 
         yield 'filterByUriAndMethod with full URI' => [
             fn (ApiEmulatorCapturedRequestCollection $coll) => $coll->filterByUriAndMethod('http://api-emulator:9000/some/path?foo=bar', 'GET'),
-            true,
-        ];
-
-        yield 'filterByUriAndMethod with root-relative URI' => [
-            fn (ApiEmulatorCapturedRequestCollection $coll) => $coll->filterByUriAndMethod('/some/path?foo=bar', 'GET'),
-            false,
         ];
     }
 
     /**
      * @param callable(ApiEmulatorCapturedRequestCollection):void $method
      */
-    #[DataProvider('provider_deprecated_filter')]
-    public function testEmitsDeprecationIfFilteringByFullUri(callable $method, bool $expectDeprecation)
+    #[DataProvider('provider_invalid_filter')]
+    public function testThrowsWithInvalidRequestFilter(callable $method)
     {
-        $depsBefore = DeprecationCollector::getInstance()->getDeprecations();
-        $subject = new ApiEmulatorCapturedRequestCollection();
+        $subject = new ApiEmulatorCapturedRequestCollection(
+            ApiEmulatorCapturedRequest::stubWith(uri: 'http://emulator:9000/not-matching-request')
+        );
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('URI must be root-relative');
         $method($subject);
-
-        $expectedDeprecationString = 'Ingenerator\BehatSupport\Extension\ApiEmulatorExtension\ApiEmulatorCapturedRequestCollection::filterByUri should only be called with root-relative URI (no scheme, host or port)';
-        $countBefore = ($depsBefore[$expectedDeprecationString] ?? ['count' => 0])['count'];
-        $depsAfter = DeprecationCollector::getInstance()->getDeprecations();
-        $countAfter = ($depsAfter[$expectedDeprecationString] ?? ['count' => 0])['count'];
-
-        if ($expectDeprecation) {
-            $this->assertSame($countBefore + 1, $countAfter, 'Expected new deprecation, none got');
-        } else {
-            $this->assertSame($countBefore, $countAfter, 'Expected no new deprecation, but there were some');
-        }
     }
 
     public function testCanFilterByArbitraryCallback()

@@ -49,7 +49,7 @@ class SimpleApiEmulatorContextTest extends TestCase
         return [
             'fails with no request' => [
                 [],
-                'Expected exactly one request to POST http://emulator/something?f=b but the emulator did not capture any requests.',
+                'Expected exactly one request to POST /something?f=b but the emulator did not capture any requests.',
             ],
             'fails with request to different url' => [
                 [
@@ -59,7 +59,7 @@ class SimpleApiEmulatorContextTest extends TestCase
                         parsed_body: ['some' => ['nested' => 'data']]
                     ),
                 ],
-                "Expected exactly one request to POST http://emulator/something?f=b but got:\n - POST http://emulator/uhoh",
+                "Expected exactly one request to POST /something?f=b but got:\n - POST http://emulator/uhoh",
             ],
             'fails with request having different method' => [
                 [
@@ -69,7 +69,7 @@ class SimpleApiEmulatorContextTest extends TestCase
                         parsed_body: ['some' => ['nested' => 'data']]
                     ),
                 ],
-                "Expected exactly one request to POST http://emulator/something?f=b but got:\n - GET http://emulator/something?f=b",
+                "Expected exactly one request to POST /something?f=b but got:\n - GET http://emulator/something?f=b",
             ],
             'fails with multiple matching requests' => [
                 [
@@ -84,7 +84,7 @@ class SimpleApiEmulatorContextTest extends TestCase
                         parsed_body: ['some' => ['nested' => 'data']]
                     ),
                 ],
-                "Expected exactly one request to POST http://emulator/something?f=b but got:\n - POST http://emulator/something?f=b\n - POST http://emulator/something?f=b",
+                "Expected exactly one request to POST /something?f=b but got:\n - POST http://emulator/something?f=b\n - POST http://emulator/something?f=b",
             ],
             'fails with incorrect body' => [
                 [
@@ -95,7 +95,7 @@ class SimpleApiEmulatorContextTest extends TestCase
                     ),
                 ],
                 <<<TEXT
-                    Payload of POST to http://emulator/something?f=b did not match expectation:
+                    Payload of POST to /something?f=b did not match expectation:
                     --- Expected
                     +++ Actual
                     @@ @@
@@ -151,7 +151,7 @@ class SimpleApiEmulatorContextTest extends TestCase
         $this->testAssertionMethod(
             fn () => $subject->assertCapturedOneRequestWithBody(
                 'POST',
-                'http://emulator/something?f=b',
+                '/something?f=b',
                 $expected_body
             ),
             $expect_throws
