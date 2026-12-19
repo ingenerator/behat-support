@@ -5,6 +5,25 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
 
+## 1.7.0 (2026-12-19)
+
+* Define steps with attributes rather than annotations (annotations are deprecated).
+* Deprecate matching API emulator requests by absolute URLs - scenarios should just assert root-relative
+  (e.g. path and query) as there is no guarantee that Behat and the app are using the same host & port
+  to talk to the emulator. Also deprecates ApiEmulatorScenarioPlaceholderContext as scenarios should not
+  now need the emulator base_url as a dynamic value.
+* Deprecate MinkResourceDownloader
+* Deprecate Select2V4 page element class.
+* Deprecate PhantomJSControllerExtension.
+* Deprecate ResizeBrowserWindowExtension.
+* Deprecate calling MinkBrowserChecker::requireChromeDriver or ::requireGoutteDriver (can now directly
+  call ::requireDriverType with a user-supplied driver class name).
+* Bump minimum supported Behat to 3.35
+* Applied coding standard and basic (backwards compatible) Rector rules
+
+Runtime use of deprecated code will trigger a warning through Behat's deprecation collection mechanism
+(`--print-deprecations` / `--fail-on-deprecations`).
+
 ## 1.6.0 (2026-11-11)
 
 * Support PHP 8.5 and PHP 8.6
