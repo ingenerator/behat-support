@@ -2,7 +2,6 @@
 
 namespace Ingenerator\BehatSupport\Extension\ApiEmulatorExtension;
 
-use Behat\Testwork\Deprecation\DeprecationCollector;
 use Countable;
 
 use function array_filter;
@@ -75,12 +74,6 @@ class ApiEmulatorCapturedRequestCollection implements Countable
      */
     public function filterByUri(string $uri): ApiEmulatorCapturedRequestCollection
     {
-        if (!str_starts_with($uri, '/')) {
-            DeprecationCollector::trigger(__METHOD__.' should only be called with root-relative URI (no scheme, host or port)');
-
-            return $this->filter(fn (ApiEmulatorCapturedRequest $rq) => $rq->uri === $uri);
-        }
-
         return $this->filter(fn (ApiEmulatorCapturedRequest $rq) => $rq->matchesRootRelativeUri($uri));
     }
 
