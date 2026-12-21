@@ -4,11 +4,13 @@ namespace test\Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension;
 
 use Behat\Behat\Definition\Call\DefinitionCall;
 use Behat\Behat\Definition\Definition;
+use Behat\Behat\Transformation\Scope\TransformationScope;
 use Behat\Gherkin\Node\FeatureNode;
 use Behat\Gherkin\Node\PyStringNode;
 use Behat\Gherkin\Node\StepNode;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Testwork\Environment\Environment;
+use Composer\InstalledVersions;
 use DateTimeImmutable;
 use Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension\ScenarioPlaceholderArgumentTransformer;
 use Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension\ScenarioPlaceholderManager;
@@ -16,10 +18,13 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use UnexpectedValueException;
 
 class ScenarioPlaceholderArgumentTransformerTest extends TestCase
 {
     private ScenarioPlaceholderManager $manager;
+
+    private static bool $isBehat3;
 
     public function testItIsInitialisable(): void
     {
@@ -46,7 +51,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
         $this->assertSame(
             $expect,
             $subject->supportsDefinitionAndArgument(
-                $this->stubDefinitionCall(),
+                $this->stubTransformationScope(),
                 0,
                 $argumentValue
             )
@@ -59,7 +64,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     public function testItCanTransformSimpleStringsUsingTheManager($argumentValue, $expect): void
     {
         $subject = $this->newSubject();
-        $this->assertSame($expect, $subject->transformArgument($this->stubDefinitionCall(), 0, $argumentValue));
+        $this->assertSame($expect, $subject->transformArgument($this->stubTransformationScope(), 0, $argumentValue));
     }
 
     /**
@@ -99,7 +104,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     public function testItCanTransformTablesUsingTheManager(TableNode $argument, TableNode $expect): void
     {
         $subject = $this->newSubject();
-        $transformed = $subject->transformArgument($this->stubDefinitionCall(), 0, $argument);
+        $transformed = $subject->transformArgument($this->stubTransformationScope(), 0, $argument);
         $this->assertEquals($expect, $transformed);
         $this->assertNotSame($transformed, $argument, 'Returns a new instance with modified values');
     }
@@ -125,7 +130,7 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     public function testItCanTransformPystringsUsingTheManager(PyStringNode $argument, PyStringNode $expect): void
     {
         $subject = $this->newSubject();
-        $transformed = $subject->transformArgument($this->stubDefinitionCall(), 0, $argument);
+        $transformed = $subject->transformArgument($this->stubTransformationScope(), 0, $argument);
         $this->assertEquals($expect, $transformed);
         $this->assertNotSame($transformed, $argument, 'Returns a new instance with modified values');
     }
@@ -141,13 +146,13 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
     #[DataProvider('provider_unchanged')]
     public function testItReturnsOriginalInstancesIfTableOrPystringUnchanged(PyStringNode|TableNode $input): void
     {
-        $this->assertSame($input, $this->newSubject()->transformArgument($this->stubDefinitionCall(), 0, $input));
+        $this->assertSame($input, $this->newSubject()->transformArgument($this->stubTransformationScope(), 0, $input));
     }
 
     public function testItThrowsIfCalledWithUnexpectedArgType(): void
     {
         $subject = $this->newSubject();
-        $definitionCall = $this->stubDefinitionCall();
+        $definitionCall = $this->stubTransformationScope();
         $argumentValue = new DateTimeImmutable();
         $this->assertFalse($subject->supportsDefinitionAndArgument($definitionCall, 0, $argumentValue));
         $this->expectException(InvalidArgumentException::class);
@@ -162,19 +167,34 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
         $this->manager->registerCallback('reverse', strrev(...));
     }
 
+    public static function setUpBeforeClass(): void
+    {
+        $behatVersion = InstalledVersions::getVersion('behat/behat');
+        if ($behatVersion === null) {
+            throw new UnexpectedValueException('Could not determine installed Behat version');
+        }
+        self::$isBehat3 = version_compare($behatVersion, '4.0', '<');
+
+        parent::setUpBeforeClass();
+    }
+
     private function newSubject(): ScenarioPlaceholderArgumentTransformer
     {
         return new ScenarioPlaceholderArgumentTransformer($this->manager);
     }
 
-    private function stubDefinitionCall(): DefinitionCall
+    private function stubTransformationScope(): TransformationScope|DefinitionCall
     {
-        return new DefinitionCall(
-            $this->createStub(Environment::class),
-            $this->createStub(FeatureNode::class),
-            $this->createStub(StepNode::class),
-            $this->createStub(Definition::class),
-            []
-        );
+        if (self::$isBehat3) {
+            return new DefinitionCall(
+                $this->createStub(Environment::class),
+                $this->createStub(FeatureNode::class),
+                $this->createStub(StepNode::class),
+                $this->createStub(Definition::class),
+                []
+            );
+        }
+
+        return $this->createStub(TransformationScope::class);
     }
 }

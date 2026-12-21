@@ -3,6 +3,7 @@
 namespace Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension;
 
 use Behat\Behat\Definition\Call\DefinitionCall;
+use Behat\Behat\Transformation\Scope\TransformationScope;
 use Behat\Behat\Transformation\Transformer\ArgumentTransformer;
 use Behat\Gherkin\Node\PyStringNode;
 use Behat\Gherkin\Node\TableNode;
@@ -20,13 +21,13 @@ class ScenarioPlaceholderArgumentTransformer implements ArgumentTransformer
     ) {
     }
 
-    public function supportsDefinitionAndArgument(DefinitionCall $definitionCall, $argumentIndex, $argumentValue): bool
+    public function supportsDefinitionAndArgument(DefinitionCall|TransformationScope $definitionCall, $argumentIndex, $argumentValue): bool
     {
         return is_string($argumentValue) || $argumentValue instanceof TableNode
                || $argumentValue instanceof PyStringNode;
     }
 
-    public function transformArgument(DefinitionCall $definitionCall, $argumentIndex, $argumentValue): mixed
+    public function transformArgument(DefinitionCall|TransformationScope $definitionCall, $argumentIndex, $argumentValue): mixed
     {
         return match (true) {
             is_string($argumentValue) => $this->transformString($argumentValue),
