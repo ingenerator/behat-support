@@ -20,6 +20,9 @@ class ScenarioPlaceholderManagerTest extends TestCase
         $this->assertInstanceOf(ScenarioPlaceholderManager::class, $this->newSubject());
     }
 
+    /**
+     * @return array<string, array{string, string}>
+     */
     public static function provider_dates(): array
     {
         return [

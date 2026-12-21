@@ -21,6 +21,9 @@ class SimpleApiEmulatorContextTest extends TestCase
         $this->assertInstanceOf(SimpleApiEmulatorContext::class, $this->newSubject());
     }
 
+    /**
+     * @return array<string, array{list<ApiEmulatorCapturedRequest>, false|string}>
+     */
     public static function provider_no_requests(): array
     {
         return [
@@ -44,6 +47,9 @@ class SimpleApiEmulatorContextTest extends TestCase
         $this->testAssertionMethod(fn () => $subject->assertNoRequests(), $expect_throws);
     }
 
+    /**
+     * @return array<string, array{list<ApiEmulatorCapturedRequest>, false|string}>
+     */
     public static function provider_request_with_body(): array
     {
         return [

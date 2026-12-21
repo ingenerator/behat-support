@@ -154,6 +154,9 @@ class SpinTest extends TestCase
             ->forAttempts(3);
     }
 
+    /**
+     * @return list<array{array{callableResults: list<mixed>, retry: list<string>, forAttempts: int}, string>
+     */
     public static function provider_custom_exception_filter(): array
     {
         return [
@@ -200,6 +203,9 @@ class SpinTest extends TestCase
         ];
     }
 
+    /**
+     * @param array{callableResults: list<mixed>, retry: list<string>, forAttempts: int} $setup
+     */
     #[DataProvider('provider_custom_exception_filter')]
     public function testItSupportsCustomExceptionFilter(array $setup, ?string $expect_throw): void
     {

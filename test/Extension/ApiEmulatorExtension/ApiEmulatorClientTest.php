@@ -215,6 +215,9 @@ class ApiEmulatorClientTest extends TestCase
 
 class SpyingMockHttpClient extends MockHttpClient
 {
+    /**
+     * @var list<array{method: string, url: string, options: array<string, mixed>}>
+     */
     public array $requests = [];
 
     public function request(string $method, string $url, array $options = []): ResponseInterface

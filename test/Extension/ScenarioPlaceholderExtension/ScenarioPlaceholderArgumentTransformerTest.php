@@ -26,6 +26,9 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
         $this->assertInstanceOf(ScenarioPlaceholderArgumentTransformer::class, $this->newSubject());
     }
 
+    /**
+     * @return array<string, array{PyStringNode|TableNode|string|DateTimeImmutable, bool}>
+     */
     public static function provider_expected_type_support(): array
     {
         return [
@@ -59,6 +62,9 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
         $this->assertSame($expect, $subject->transformArgument($this->stubDefinitionCall(), 0, $argumentValue));
     }
 
+    /**
+     * @return array<string, array{TableNode, TableNode}>
+     */
     public static function provider_parse_tables(): array
     {
         return [
@@ -98,6 +104,9 @@ class ScenarioPlaceholderArgumentTransformerTest extends TestCase
         $this->assertNotSame($transformed, $argument, 'Returns a new instance with modified values');
     }
 
+    /**
+     * @return array<string, array{PyStringNode, PyStringNode}>
+     */
     public static function provider_parse_pystrings(): array
     {
         return [

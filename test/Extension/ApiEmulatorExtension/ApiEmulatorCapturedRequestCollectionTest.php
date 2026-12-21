@@ -150,6 +150,9 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
         );
     }
 
+    /**
+     * @return array<string, array{ApiEmulatorCapturedRequestCollection, string, string|null, ApiEmulatorCapturedRequestCollection}
+     */
     public static function provider_filter_by_url(): array
     {
         $match_rq_1 = ApiEmulatorCapturedRequest::stubWith(method: 'GET', uri: 'http://emulator:90/some?url=here');
@@ -311,6 +314,9 @@ class ApiEmulatorCapturedRequestCollectionTest extends TestCase
         $subject->requests[] = ApiEmulatorCapturedRequest::stubWith();
     }
 
+    /**
+     * @return array<string, array{ApiEmulatorCapturedRequestCollection, int, ApiEmulatorCapturedRequest}>
+     */
     public static function provider_nth_request(): array
     {
         $rq1 = ApiEmulatorCapturedRequest::stubWith();

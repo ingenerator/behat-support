@@ -116,6 +116,9 @@ class ApiEmulatorEventSubscriberTest extends TestCase
         }
     }
 
+    /**
+     * @return array<string, array{int, string}>
+     */
     public static function provider_healthcheck_timeout(): array
     {
         return [

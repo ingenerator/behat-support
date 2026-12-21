@@ -54,6 +54,9 @@ class HashTableNode extends TableNode
         return static::withRows($filtered);
     }
 
+    /**
+     * @param array<array<mixed>> $rows
+     */
     public static function withSortedRows(array $rows, string $sort_column): HashTableNode
     {
         usort(
