@@ -134,12 +134,9 @@ JS;
     }
 
     /**
-     * @param string $event
-     * @param int    $timeout_ms
-     *
      * @return mixed TRUE by default, or the result of your custom capture function
      */
-    public function waitFor($event, $timeout_ms)
+    public function waitFor(string $event, int $timeout_ms): mixed
     {
         if (!isset($this->bound_event_handles[$event])) {
             throw new InvalidArgumentException(

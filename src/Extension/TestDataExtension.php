@@ -40,14 +40,14 @@ class TestDataExtension implements Extension
         $this->loadInitialiser($container);
     }
 
-    protected function loadMaintainer(ContainerBuilder $container)
+    protected function loadMaintainer(ContainerBuilder $container): void
     {
         $definition = new Definition(BehatDbMaintainer::class, [new Reference('kohana.dependencies')]);
         $definition->addTag(EventDispatcherExtension::SUBSCRIBER_TAG, ['priority' => 0]);
         $container->setDefinition('test_data.maintainer', $definition);
     }
 
-    protected function loadInitialiser(ContainerBuilder $container)
+    protected function loadInitialiser(ContainerBuilder $container): void
     {
         $definition = new Definition(BehatDbInitialiser::class, [new Reference('test_data.maintainer')]);
         $definition->addTag(ContextExtension::INITIALIZER_TAG, ['priority' => 0]);

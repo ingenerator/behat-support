@@ -32,12 +32,8 @@ class DateParam
      * Note that date logic will rollover even if explicit numeric values are used for some components. For example,
      * `2017-12-(d+1)` will produce `2017-12-21` on the 20th of the month, but on the 31st of a month it will produce
      * `2018-01-01`.
-     *
-     * @param string $string
-     *
-     * @return DateTimeImmutable
      */
-    public static function parse($string, ?DateTimeImmutable $relative_to = null)
+    public static function parse(string $string, ?DateTimeImmutable $relative_to = null): DateTimeImmutable
     {
         $relative_to = $relative_to ?: new DateTimeImmutable('00:00:00');
 
@@ -76,10 +72,7 @@ class DateParam
         return $date;
     }
 
-    /**
-     * @return string
-     */
-    private static function regex()
+    private static function regex(): string
     {
         static $regex;
         if (!$regex) {

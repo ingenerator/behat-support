@@ -49,10 +49,7 @@ class BehatDbMaintainer implements EventSubscriberInterface
         ];
     }
 
-    /**
-     * @return BehatDbManager
-     */
-    public function getBehatDb()
+    public function getBehatDb(): BehatDbManager
     {
         if (!$this->behat_db) {
             $this->initDatabase();
@@ -61,25 +58,19 @@ class BehatDbMaintainer implements EventSubscriberInterface
         return $this->behat_db;
     }
 
-    protected function initDatabase()
+    protected function initDatabase(): void
     {
         $em = $this->getEntityManager();
         $this->behat_db = new BehatDbManager($this->dependencies);
         $this->test_data = new TestDataManager($em);
     }
 
-    /**
-     * @return EntityManager
-     */
-    protected function getEntityManager()
+    protected function getEntityManager(): EntityManager
     {
         return $this->dependencies->get('doctrine.entity_manager');
     }
 
-    /**
-     * @return TestDataManager
-     */
-    public function getTestDataManager()
+    public function getTestDataManager(): TestDataManager
     {
         if (!$this->test_data) {
             $this->initDatabase();

@@ -46,7 +46,7 @@ class KohanaDependenciesExtension implements Extension
         $this->loadInitialiser($container);
     }
 
-    protected function loadInitialiser(ContainerBuilder $container)
+    protected function loadInitialiser(ContainerBuilder $container): void
     {
         $definition = new Definition(KohanaDependenciesInitialiser::class, [new Reference('kohana.dependencies')]);
         $definition->addTag(ContextExtension::INITIALIZER_TAG, ['priority' => 0]);

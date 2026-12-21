@@ -14,7 +14,7 @@ use function fwrite;
  */
 trait PrintDebugTrait
 {
-    protected function printDebug($string)
+    protected function printDebug($string): void
     {
         fwrite(STDOUT, "\n".$string."\n");
     }

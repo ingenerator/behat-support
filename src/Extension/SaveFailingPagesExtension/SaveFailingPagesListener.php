@@ -128,11 +128,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         );
     }
 
-    /**
-     * @param string $file
-     * @param string $content
-     */
-    protected function writeFile($file, $content)
+    protected function writeFile(string $file, string $content): void
     {
         if (empty($content)) {
             $this->output->writeln('<comment>Warning: No content to write to '.$file.'</comment>');
@@ -150,10 +146,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         }
     }
 
-    /**
-     * @return string
-     */
-    protected function getScreenshotIfPossible(Session $session)
+    protected function getScreenshotIfPossible(Session $session): string|false
     {
         try {
             return $session->getScreenshot();

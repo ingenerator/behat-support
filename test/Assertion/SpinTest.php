@@ -234,7 +234,7 @@ class SpinTest extends TestCase
         }
     }
 
-    protected function assertRetryExecutionTimeBetweenMs($spin, $retry_count, $min, $max)
+    protected function assertRetryExecutionTimeBetweenMs(Spin $spin, int $retry_count, int $min, int $max): void
     {
         $start = microtime(true);
         $spin->forAttempts($retry_count);

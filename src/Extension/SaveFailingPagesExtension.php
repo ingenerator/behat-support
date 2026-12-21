@@ -57,7 +57,7 @@ class SaveFailingPagesExtension implements Extension
     /**
      * @param TSaveFailingPagesExtensionConfig $config
      */
-    protected function loadListener(ContainerBuilder $container, array $config)
+    protected function loadListener(ContainerBuilder $container, array $config): void
     {
         $definition = new Definition(
             SaveFailingPagesListener::class,
