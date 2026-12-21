@@ -15,6 +15,13 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpClient\HttpClient;
 
+/**
+ * @phpstan-type TApiEmulatorExtensionConfig array{
+ *     base_url: string,
+ *     healthcheck_wait_timeout_seconds: int,
+ *     healthcheck_retry_interval_ms: int,
+ * }
+ */
 class ApiEmulatorExtension implements Extension
 {
     public const EMULATOR_HTTP_CLIENT_SERVICE_ID = 'api_emulator_client.http_client';
@@ -29,7 +36,7 @@ class ApiEmulatorExtension implements Extension
     {
         $builder
             ->children()
-            ->scalarNode('base_url')
+            ->stringNode('base_url')
             ->defaultValue('http://api-emulator-http:9000')
             ->end()
             ->integerNode('healthcheck_wait_timeout_seconds')
@@ -45,6 +52,9 @@ class ApiEmulatorExtension implements Extension
         // no-op
     }
 
+    /**
+     * @param TApiEmulatorExtensionConfig $config
+     */
     public function load(ContainerBuilder $container, array $config): void
     {
         $this->loadEmulatorHttpClientService($container);
@@ -60,6 +70,9 @@ class ApiEmulatorExtension implements Extension
         $container_builder->setDefinition(self::EMULATOR_HTTP_CLIENT_SERVICE_ID, $definition);
     }
 
+    /**
+     * @param TApiEmulatorExtensionConfig $config
+     */
     private function loadEmulatorClientService(ContainerBuilder $container, array $config): void
     {
         $container->setDefinition(
@@ -84,6 +97,9 @@ class ApiEmulatorExtension implements Extension
         $container->setDefinition('api_emulator.initializer', $definition);
     }
 
+    /**
+     * @param TApiEmulatorExtensionConfig $config
+     */
     private function loadEventListener(ContainerBuilder $container, array $config): void
     {
         $definition = new Definition(
