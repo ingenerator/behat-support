@@ -26,7 +26,7 @@ class BootstrappingExtension implements Extension
             ->end();
     }
 
-    public function getConfigKey()
+    public function getConfigKey(): string
     {
         return 'bootstrapping';
     }

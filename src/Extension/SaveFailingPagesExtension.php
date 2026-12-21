@@ -28,7 +28,7 @@ class SaveFailingPagesExtension implements Extension
             ->end();
     }
 
-    public function getConfigKey()
+    public function getConfigKey(): string
     {
         return 'save_failing_pages';
     }

@@ -24,7 +24,7 @@ class ScenarioPlaceholderExtension implements Extension
         // no-op
     }
 
-    public function getConfigKey()
+    public function getConfigKey(): string
     {
         return 'scenario_placeholder';
     }

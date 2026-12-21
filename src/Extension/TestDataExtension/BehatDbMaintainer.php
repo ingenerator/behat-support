@@ -42,7 +42,7 @@ class BehatDbMaintainer implements EventSubscriberInterface
         $this->dependencies = $dependencies;
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             ScenarioTested::BEFORE => ['resetTestDb', 10],

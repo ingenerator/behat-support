@@ -26,7 +26,7 @@ class KohanaDependenciesExtension implements Extension
         // No configuration
     }
 
-    public function getConfigKey()
+    public function getConfigKey(): string
     {
         return 'kohana_dependencies';
     }

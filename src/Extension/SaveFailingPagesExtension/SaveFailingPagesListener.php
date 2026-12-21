@@ -56,7 +56,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         $this->base_path = str_replace('//', '/', $base_path.'/'.date('Y-m-d-H-i-s'));
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             StepTested::AFTER => 'saveFailedPage',

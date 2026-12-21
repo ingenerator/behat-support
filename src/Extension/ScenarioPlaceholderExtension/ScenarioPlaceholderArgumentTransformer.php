@@ -20,13 +20,13 @@ class ScenarioPlaceholderArgumentTransformer implements ArgumentTransformer
     ) {
     }
 
-    public function supportsDefinitionAndArgument(DefinitionCall $definitionCall, $argumentIndex, $argumentValue)
+    public function supportsDefinitionAndArgument(DefinitionCall $definitionCall, $argumentIndex, $argumentValue): bool
     {
         return is_string($argumentValue) || $argumentValue instanceof TableNode
                || $argumentValue instanceof PyStringNode;
     }
 
-    public function transformArgument(DefinitionCall $definitionCall, $argumentIndex, $argumentValue)
+    public function transformArgument(DefinitionCall $definitionCall, $argumentIndex, $argumentValue): mixed
     {
         return match (true) {
             is_string($argumentValue) => $this->transformString($argumentValue),

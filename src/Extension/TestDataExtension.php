@@ -24,7 +24,7 @@ class TestDataExtension implements Extension
         // No-op
     }
 
-    public function getConfigKey()
+    public function getConfigKey(): string
     {
         return 'test_data';
     }

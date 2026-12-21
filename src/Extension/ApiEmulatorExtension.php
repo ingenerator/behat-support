@@ -20,7 +20,7 @@ class ApiEmulatorExtension implements Extension
     public const EMULATOR_HTTP_CLIENT_SERVICE_ID = 'api_emulator_client.http_client';
     public const EMULATOR_CLIENT_SERVICE_ID = 'api_emulator_client';
 
-    public function getConfigKey()
+    public function getConfigKey(): string
     {
         return 'api_emulator';
     }
