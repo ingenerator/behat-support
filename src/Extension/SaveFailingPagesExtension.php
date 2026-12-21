@@ -17,13 +17,18 @@ use Symfony\Component\DependencyInjection\Reference;
 
 use function str_replace;
 
+/**
+ * @phpstan-type TSaveFailingPagesExtensionConfig array{
+ *     output_path: string,
+ * }
+ */
 class SaveFailingPagesExtension implements Extension
 {
     public function configure(ArrayNodeDefinition $builder): void
     {
         $builder
             ->children()
-            ->scalarNode('output_path')
+            ->stringNode('output_path')
             ->defaultValue('%paths.base%/build/logs/behat-html/pages')
             ->end();
     }
@@ -38,6 +43,9 @@ class SaveFailingPagesExtension implements Extension
         // no-op
     }
 
+    /**
+     * @param TSaveFailingPagesExtensionConfig $config
+     */
     public function load(ContainerBuilder $container, array $config): void
     {
         $base_path = $container->getParameter('paths.base');
@@ -46,6 +54,9 @@ class SaveFailingPagesExtension implements Extension
         $this->loadListener($container, $config);
     }
 
+    /**
+     * @param TSaveFailingPagesExtensionConfig $config
+     */
     protected function loadListener(ContainerBuilder $container, array $config)
     {
         $definition = new Definition(
