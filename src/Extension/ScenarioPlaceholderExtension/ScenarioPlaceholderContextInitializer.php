@@ -12,7 +12,7 @@ class ScenarioPlaceholderContextInitializer implements ContextInitializer
     ) {
     }
 
-    public function initializeContext(Context $context)
+    public function initializeContext(Context $context): void
     {
         if ($context instanceof ScenarioPlaceholderAwareContext) {
             $context->setScenarioPlaceholders($this->manager);

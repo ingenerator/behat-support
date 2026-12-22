@@ -17,28 +17,36 @@ use Symfony\Component\DependencyInjection\Reference;
 
 use function str_replace;
 
+/**
+ * @phpstan-type TSaveFailingPagesExtensionConfig array{
+ *     output_path: string,
+ * }
+ */
 class SaveFailingPagesExtension implements Extension
 {
-    public function configure(ArrayNodeDefinition $builder)
+    public function configure(ArrayNodeDefinition $builder): void
     {
         $builder
             ->children()
-            ->scalarNode('output_path')
+            ->stringNode('output_path')
             ->defaultValue('%paths.base%/build/logs/behat-html/pages')
             ->end();
     }
 
-    public function getConfigKey()
+    public function getConfigKey(): string
     {
         return 'save_failing_pages';
     }
 
-    public function initialize(ExtensionManager $extensionManager)
+    public function initialize(ExtensionManager $extensionManager): void
     {
         // no-op
     }
 
-    public function load(ContainerBuilder $container, array $config)
+    /**
+     * @param TSaveFailingPagesExtensionConfig $config
+     */
+    public function load(ContainerBuilder $container, array $config): void
     {
         $base_path = $container->getParameter('paths.base');
         $config['output_path'] = str_replace('%paths.base%', $base_path, $config['output_path']);
@@ -46,7 +54,10 @@ class SaveFailingPagesExtension implements Extension
         $this->loadListener($container, $config);
     }
 
-    protected function loadListener(ContainerBuilder $container, array $config)
+    /**
+     * @param TSaveFailingPagesExtensionConfig $config
+     */
+    protected function loadListener(ContainerBuilder $container, array $config): void
     {
         $definition = new Definition(
             SaveFailingPagesListener::class,
@@ -60,7 +71,7 @@ class SaveFailingPagesExtension implements Extension
         $container->setDefinition('save_failing_pages.listener', $definition);
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // no-op
     }

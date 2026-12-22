@@ -91,7 +91,7 @@ JS;
      * @param string $selector     The element to bind on
      * @param string $capture_func A javascript event handler if you need to capture custom data
      */
-    public function capture($event, $selector, $capture_func = null)
+    public function capture($event, $selector, $capture_func = null): void
     {
         if (isset($this->bound_event_handles[$event])) {
             throw new InvalidArgumentException('Already bound to '.$event.' : cannot bind again');
@@ -122,7 +122,7 @@ JS;
      *
      * @return string
      */
-    protected function encodeSelector($selector)
+    protected function encodeSelector($selector): string|false
     {
         switch ($selector) {
             case 'document':
@@ -134,12 +134,9 @@ JS;
     }
 
     /**
-     * @param string $event
-     * @param int    $timeout_ms
-     *
      * @return mixed TRUE by default, or the result of your custom capture function
      */
-    public function waitFor($event, $timeout_ms)
+    public function waitFor(string $event, int $timeout_ms): mixed
     {
         if (!isset($this->bound_event_handles[$event])) {
             throw new InvalidArgumentException(

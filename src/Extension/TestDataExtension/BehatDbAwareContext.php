@@ -12,8 +12,6 @@ interface BehatDbAwareContext
 {
     /**
      * Injects the database and test data manager framework.
-     *
-     * @return void
      */
-    public function setBehatDb(BehatDbManager $db, TestDataManager $test_data);
+    public function setBehatDb(BehatDbManager $db, TestDataManager $test_data): void;
 }

@@ -42,17 +42,14 @@ class BehatDbMaintainer implements EventSubscriberInterface
         $this->dependencies = $dependencies;
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             ScenarioTested::BEFORE => ['resetTestDb', 10],
         ];
     }
 
-    /**
-     * @return BehatDbManager
-     */
-    public function getBehatDb()
+    public function getBehatDb(): BehatDbManager
     {
         if (!$this->behat_db) {
             $this->initDatabase();
@@ -61,25 +58,19 @@ class BehatDbMaintainer implements EventSubscriberInterface
         return $this->behat_db;
     }
 
-    protected function initDatabase()
+    protected function initDatabase(): void
     {
         $em = $this->getEntityManager();
         $this->behat_db = new BehatDbManager($this->dependencies);
         $this->test_data = new TestDataManager($em);
     }
 
-    /**
-     * @return EntityManager
-     */
-    protected function getEntityManager()
+    protected function getEntityManager(): EntityManager
     {
         return $this->dependencies->get('doctrine.entity_manager');
     }
 
-    /**
-     * @return TestDataManager
-     */
-    public function getTestDataManager()
+    public function getTestDataManager(): TestDataManager
     {
         if (!$this->test_data) {
             $this->initDatabase();
@@ -92,7 +83,7 @@ class BehatDbMaintainer implements EventSubscriberInterface
      * Clears out all state ready for a new scenario.
      * Also clears the entity manager to free up memory and ensure clean state there too.
      */
-    public function resetTestDb()
+    public function resetTestDb(): void
     {
         $this->behat_db = $this->test_data = null;
         $this->getEntityManager()->clear();

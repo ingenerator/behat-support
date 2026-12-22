@@ -56,14 +56,14 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         $this->base_path = str_replace('//', '/', $base_path.'/'.date('Y-m-d-H-i-s'));
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             StepTested::AFTER => 'saveFailedPage',
         ];
     }
 
-    public function saveFailedPage(AfterStepTested $event)
+    public function saveFailedPage(AfterStepTested $event): void
     {
         if ($event->getTestResult()->getResultCode() !== TestResult::FAILED) {
             return;
@@ -102,10 +102,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         }
     }
 
-    /**
-     * @return bool
-     */
-    protected function isSessionStarted()
+    protected function isSessionStarted(): bool
     {
         if (!$this->mink->isSessionStarted()) {
             return false;
@@ -120,7 +117,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         return true;
     }
 
-    protected function getOutputFilename(AfterStepTested $event)
+    protected function getOutputFilename(AfterStepTested $event): string
     {
         return sprintf(
             '%s/%03d-%s-L%s',
@@ -131,11 +128,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         );
     }
 
-    /**
-     * @param string $file
-     * @param string $content
-     */
-    protected function writeFile($file, $content)
+    protected function writeFile(string $file, string $content): void
     {
         if (empty($content)) {
             $this->output->writeln('<comment>Warning: No content to write to '.$file.'</comment>');
@@ -153,10 +146,7 @@ class SaveFailingPagesListener implements EventSubscriberInterface
         }
     }
 
-    /**
-     * @return string
-     */
-    protected function getScreenshotIfPossible(Session $session)
+    protected function getScreenshotIfPossible(Session $session): string|false
     {
         try {
             return $session->getScreenshot();

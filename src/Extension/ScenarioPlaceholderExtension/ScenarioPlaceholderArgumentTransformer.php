@@ -3,6 +3,7 @@
 namespace Ingenerator\BehatSupport\Extension\ScenarioPlaceholderExtension;
 
 use Behat\Behat\Definition\Call\DefinitionCall;
+use Behat\Behat\Transformation\Scope\TransformationScope;
 use Behat\Behat\Transformation\Transformer\ArgumentTransformer;
 use Behat\Gherkin\Node\PyStringNode;
 use Behat\Gherkin\Node\TableNode;
@@ -20,13 +21,13 @@ class ScenarioPlaceholderArgumentTransformer implements ArgumentTransformer
     ) {
     }
 
-    public function supportsDefinitionAndArgument(DefinitionCall $definitionCall, $argumentIndex, $argumentValue)
+    public function supportsDefinitionAndArgument(DefinitionCall|TransformationScope $definitionCall, $argumentIndex, $argumentValue): bool
     {
         return is_string($argumentValue) || $argumentValue instanceof TableNode
                || $argumentValue instanceof PyStringNode;
     }
 
-    public function transformArgument(DefinitionCall $definitionCall, $argumentIndex, $argumentValue)
+    public function transformArgument(DefinitionCall|TransformationScope $definitionCall, $argumentIndex, $argumentValue): mixed
     {
         return match (true) {
             is_string($argumentValue) => $this->transformString($argumentValue),
@@ -46,7 +47,7 @@ class ScenarioPlaceholderArgumentTransformer implements ArgumentTransformer
     {
         return preg_replace_callback(
             '/\{\{(?P<type>.+?):(?P<args>.+?)}}/',
-            fn ($matches) => $this->placeholder_manager->transform($matches['type'], $matches['args']),
+            fn ($matches): string => $this->placeholder_manager->transform($matches['type'], $matches['args']),
             $value
         );
     }
@@ -54,7 +55,7 @@ class ScenarioPlaceholderArgumentTransformer implements ArgumentTransformer
     private function transformTable(TableNode $value): TableNode
     {
         $transformed_rows = array_map(
-            fn ($row) => array_map($this->transformString(...), $row),
+            fn (array $row): array => array_map($this->transformString(...), $row),
             $value->getRows()
         );
         if ($transformed_rows !== $value->getRows()) {

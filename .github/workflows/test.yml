@@ -9,7 +9,7 @@ on:
 jobs:
   run-tests:
     runs-on: ubuntu-latest
-    name: Run tests
+    name: "Run tests (PHP: ${{ matrix.php_version }}, Behat: ${{ matrix.behat }}, dependencies: ${{ matrix.dependency-versions }})"
     strategy:
       fail-fast: false
       matrix:
@@ -20,6 +20,9 @@ jobs:
         dependency-versions:
           - 'lowest'
           - 'default'
+        behat:
+          - '3'
+          - '4'
 
     steps:
       - name: Setup PHP
@@ -37,6 +40,7 @@ jobs:
         uses: ramsey/composer-install@v4
         with:
           dependency-versions: ${{ matrix.dependency-versions }}
+          composer-options: '--with "behat/behat:^${{matrix.behat}}"'
 
       - name: Run unit tests
         run: |

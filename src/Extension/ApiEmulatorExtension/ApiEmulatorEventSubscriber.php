@@ -12,7 +12,7 @@ use function implode;
 
 class ApiEmulatorEventSubscriber implements EventSubscriberInterface
 {
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             SuiteTested::BEFORE => ['beforeSuite', 10],

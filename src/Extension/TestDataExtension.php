@@ -19,42 +19,42 @@ use Symfony\Component\DependencyInjection\Reference;
 
 class TestDataExtension implements Extension
 {
-    public function configure(ArrayNodeDefinition $builder)
+    public function configure(ArrayNodeDefinition $builder): void
     {
         // No-op
     }
 
-    public function getConfigKey()
+    public function getConfigKey(): string
     {
         return 'test_data';
     }
 
-    public function initialize(ExtensionManager $extensionManager)
+    public function initialize(ExtensionManager $extensionManager): void
     {
         // No-op
     }
 
-    public function load(ContainerBuilder $container, array $config)
+    public function load(ContainerBuilder $container, array $config): void
     {
         $this->loadMaintainer($container);
         $this->loadInitialiser($container);
     }
 
-    protected function loadMaintainer(ContainerBuilder $container)
+    protected function loadMaintainer(ContainerBuilder $container): void
     {
         $definition = new Definition(BehatDbMaintainer::class, [new Reference('kohana.dependencies')]);
         $definition->addTag(EventDispatcherExtension::SUBSCRIBER_TAG, ['priority' => 0]);
         $container->setDefinition('test_data.maintainer', $definition);
     }
 
-    protected function loadInitialiser(ContainerBuilder $container)
+    protected function loadInitialiser(ContainerBuilder $container): void
     {
         $definition = new Definition(BehatDbInitialiser::class, [new Reference('test_data.maintainer')]);
         $definition->addTag(ContextExtension::INITIALIZER_TAG, ['priority' => 0]);
         $container->setDefinition('test_data.initializer', $definition);
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // No-op
     }

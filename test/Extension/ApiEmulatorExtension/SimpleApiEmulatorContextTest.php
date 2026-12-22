@@ -16,12 +16,15 @@ class SimpleApiEmulatorContextTest extends TestCase
 {
     private ApiEmulatorClient $client;
 
-    public function testItIsInitialisable()
+    public function testItIsInitialisable(): void
     {
         $this->assertInstanceOf(SimpleApiEmulatorContext::class, $this->newSubject());
     }
 
-    public static function provider_no_requests()
+    /**
+     * @return array<string, array{list<ApiEmulatorCapturedRequest>, false|string}>
+     */
+    public static function provider_no_requests(): array
     {
         return [
             'passes with no requests' => [
@@ -36,7 +39,7 @@ class SimpleApiEmulatorContextTest extends TestCase
     }
 
     #[DataProvider('provider_no_requests')]
-    public function testItCanAssertNoRequests(array $scenario_requests, false|string $expect_throws)
+    public function testItCanAssertNoRequests(array $scenario_requests, false|string $expect_throws): void
     {
         $this->client = $this->stubClientWithScenarioRequests($scenario_requests);
         $subject = $this->newSubject();
@@ -44,7 +47,10 @@ class SimpleApiEmulatorContextTest extends TestCase
         $this->testAssertionMethod(fn () => $subject->assertNoRequests(), $expect_throws);
     }
 
-    public static function provider_request_with_body()
+    /**
+     * @return array<string, array{list<ApiEmulatorCapturedRequest>, false|string}>
+     */
+    public static function provider_request_with_body(): array
     {
         return [
             'fails with no request' => [
@@ -144,7 +150,7 @@ class SimpleApiEmulatorContextTest extends TestCase
     public function testItCanAssertSingleExactRequestWithBody(
         array $scenario_requests,
         false|string $expect_throws,
-    ) {
+    ): void {
         $this->client = $this->stubClientWithScenarioRequests($scenario_requests);
         $subject = $this->newSubject();
         $expected_body = new PyStringNode(['{"some": {"nested": "data"}}'], 15);
@@ -172,7 +178,7 @@ class SimpleApiEmulatorContextTest extends TestCase
         return $subject;
     }
 
-    private function stubClientWithScenarioRequests(array $scenario_requests)
+    private function stubClientWithScenarioRequests(array $scenario_requests): ApiEmulatorClient
     {
         return new class($scenario_requests) extends ApiEmulatorClient {
             public function __construct(private readonly array $stubbed_requests)
